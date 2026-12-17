@@ -105,7 +105,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: custom-$BUILD_NAME-${{ github.run_id }}
+          TAG: custom-${{ env.BUILD_NAME }}-${{ github.run_id }}
         run: |
           gh release create "$TAG" custom-apks/dsh-go-custom-release.apk custom-apks/dsh-go-custom-side.apk custom-apks/SHA256SUMS \
             --title "Custom build $BUILD_NAME" \
