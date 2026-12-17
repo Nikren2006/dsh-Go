@@ -15,7 +15,7 @@ on:
         default: 2.1.0
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: custom-apk-${{ github.ref }}
@@ -98,6 +98,20 @@ jobs:
           cp "$out/app-arm64-release.apk" custom-apks/dsh-go-custom-side.apk
           (cd custom-apks && sha256sum *.apk > SHA256SUMS)
           ls -la custom-apks
+
+      # Publish the APKs as a pre-release so they download from the Releases
+      # page without Actions authentication. The tag carries the run id: one
+      # release per build, never overwriting an older one.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: custom-$BUILD_NAME-${{ github.run_id }}
+        run: |
+          gh release create "$TAG" custom-apks/dsh-go-custom-release.apk custom-apks/dsh-go-custom-side.apk custom-apks/SHA256SUMS \
+            --title "Custom build $BUILD_NAME" \
+            --notes "Custom APKs: Russian UI, audio format choice (wav/mp3/pcm) and a dedicated call model. The side variant installs next to the released app (own package, own data). Built from ${GITHUB_SHA}." \
+            --prerelease
+          gh release view "$TAG" --json url -q .url | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the signing key
         if: always()
