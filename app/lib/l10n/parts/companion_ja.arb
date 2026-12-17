@@ -854,5 +854,7 @@
   "companionBindSessionDone": "このチャットに切り替えたよ。",
   "companionBindSessionUnsupported": "このホストのエンジンはバージョンが古いため、既存セッションの紐づけに対応していません。先にホストを更新してください。",
   "companionBindSessionInUse": "このチャットはすでに別のコンパニオンに紐づけられています。",
-  "companionBindSessionFailed": "紐づけられませんでした。後でもう一度お試しください。"
+  "companionBindSessionFailed": "紐づけられませんでした。後でもう一度お試しください。",
+  "companionVoiceFormat": "音声フォーマット",
+  "companionVoiceFormatHelper": "音声サービスに要求するフォーマットです。WAV は口アニメーション向け、PCM は生データのため再生時に WAV で包みます。DeepSeek は MP3 非対応です。"
 }

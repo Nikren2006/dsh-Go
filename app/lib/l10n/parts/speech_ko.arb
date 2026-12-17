@@ -108,5 +108,10 @@
   "speechCallVisualRing": "링",
   "speechCallVisualMono": "라인",
   "speechCallVisualGlass": "오브",
-  "speechInsecure": "서비스 URL이 HTTPS가 아니라 유출 방지를 위해 키를 전송하지 않아요."
+  "speechInsecure": "서비스 URL이 HTTPS가 아니라 유출 방지를 위해 키를 전송하지 않아요.",
+  "speechCallModel": "통화 모델",
+  "speechCallModelHint": "통화는 채팅 모델 대신 이 모델을 사용합니다. 통화 종료 후 채팅은 원래 모델로 돌아갑니다.",
+  "speechCallModelChat": "채팅과 동일",
+  "speechCallModelReset": "채팅 모델 사용",
+  "speechCallModelResetHint": "통화는 채팅의 현재 모델을 사용합니다."
 }

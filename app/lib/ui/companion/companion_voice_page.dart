@@ -414,6 +414,33 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
               ),
           ],
         ),
+        if (!following &&
+            (chosen == CompanionVoiceSource.deepseek ||
+                chosen == CompanionVoiceSource.preset ||
+                chosen == CompanionVoiceSource.openai))
+          SettingsSection(
+            title: l10n.companionVoiceFormat,
+            footer: Text(l10n.companionVoiceFormatHelper),
+            children: [
+              FormFieldGroup(
+                children: [
+                  FormFieldBlock(
+                    label: l10n.companionVoiceFormat,
+                    child: SegmentedPill<String>(
+                      segments: [
+                        for (final format in companionVoiceFormats) PillSegment(format, format.toUpperCase()),
+                      ],
+                      selected: s.audioFormat,
+                      onChanged: (format) {
+                        setState(() => _preview = null);
+                        unawaited(_set(s.copyWith(audioFormat: format)));
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         if (!following && chosen == CompanionVoiceSource.deepseek)
           SettingsSection(
             title: l10n.companionVoiceVoice,

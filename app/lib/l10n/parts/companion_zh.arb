@@ -1475,5 +1475,7 @@
   "companionBindSessionDone": "已经切回这段对话啦。",
   "companionBindSessionUnsupported": "这台主机的引擎版本太旧，先升级主机再绑定旧会话吧。",
   "companionBindSessionInUse": "这段对话正绑在另一位伙伴身上。",
-  "companionBindSessionFailed": "没绑上，稍后再试一次。"
+  "companionBindSessionFailed": "没绑上，稍后再试一次。",
+  "companionVoiceFormat": "音频格式",
+  "companionVoiceFormatHelper": "向服务请求这个格式的音频。WAV 适合口型动画；PCM 是裸数据，播放时会包上 WAV；DeepSeek 不支持 MP3。"
 }

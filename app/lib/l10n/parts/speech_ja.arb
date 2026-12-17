@@ -108,5 +108,10 @@
   "speechCallVisualRing": "リング",
   "speechCallVisualMono": "ライン",
   "speechCallVisualGlass": "オーブ",
-  "speechInsecure": "サービスURLがHTTPSではないため、漏えい防止のためキーを送信しません。"
+  "speechInsecure": "サービスURLがHTTPSではないため、漏えい防止のためキーを送信しません。",
+  "speechCallModel": "通話モデル",
+  "speechCallModelHint": "通話はチャットのモデルの代わりにこのモデルを使用します。通話終了後、チャットは元のモデルに戻ります。",
+  "speechCallModelChat": "チャットと同じ",
+  "speechCallModelReset": "チャットのモデルに戻す",
+  "speechCallModelResetHint": "通話はチャットで選択中のモデルを使用します。"
 }

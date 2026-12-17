@@ -1,0 +1,106 @@
+# Builds the custom APKs from a feature branch: a release-signed replacement
+# package and a side-by-side one (own package, installs next to the released
+# app). Runs on GitHub-hosted runners; the signing key is temporary and lives
+# only for the job. Push to the branch, or dispatch with a version name.
+name: Build custom APK
+
+on:
+  push:
+    branches: [custom/voice-format-call-model]
+  workflow_dispatch:
+    inputs:
+      build_name:
+        description: Version name, without a leading v (2.1.0)
+        required: false
+        default: 2.1.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: custom-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  BUILD_NAME: ${{ inputs.build_name || '2.1.0' }}
+  TZ: Asia/Shanghai
+  GRADLE_OPTS: -Xmx3g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=256m -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=2
+
+jobs:
+  apk:
+    name: Build the custom APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # tawcroot needs its pinned NDK exactly; the image carries others.
+      - name: Install the pinned NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" || \
+            "$ANDROID_HOME/cmdline-tools/bin/sdkmanager" --install "ndk;28.2.13676358"
+          ls "$ANDROID_HOME/ndk"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Dependencies and localizations
+        run: |
+          (cd app && flutter pub get --enforce-lockfile)
+          python3 app/tool/l10n_merge.py --no-gen
+          (cd app && flutter gen-l10n)
+
+      - name: Build the arm64 runtime engine
+        run: bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Temporary signing key
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/custom.jks" \
+            -storepass custompass -keypass custompass -alias dshgo \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DSH Go Custom Build"
+          {
+            echo "storeFile=$RUNNER_TEMP/custom.jks"
+            echo "storePassword=custompass"
+            echo "keyAlias=dshgo"
+            echo "keyPassword=custompass"
+          } > app/android/key.properties
+
+      - name: Build the replacement release APK
+        run: tooling/build-apk.sh --keep-daemon --no-companion --no-star --build-name "$BUILD_NAME"
+
+      - name: Keep the replacement APK before the side build overwrites it
+        run: |
+          out=app/build/app/outputs/flutter-apk
+          mkdir -p custom-apks
+          cp "$out/app-arm64-release.apk" custom-apks/dsh-go-custom-release.apk
+
+      - name: Build the side-by-side APK
+        run: tooling/build-apk.sh --side --keep-daemon --no-companion --no-star --build-name "$BUILD_NAME"
+
+      - name: Collect the APKs
+        run: |
+          out=app/build/app/outputs/flutter-apk
+          cp "$out/app-arm64-release.apk" custom-apks/dsh-go-custom-side.apk
+          (cd custom-apks && sha256sum *.apk > SHA256SUMS)
+          ls -la custom-apks
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/custom.jks" app/android/key.properties
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dsh-go-custom-apk
+          path: custom-apks/
+          retention-days: 14

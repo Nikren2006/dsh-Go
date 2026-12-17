@@ -136,5 +136,10 @@
   "speechCallVisualRing": "光环",
   "speechCallVisualMono": "细线",
   "speechCallVisualGlass": "光球",
-  "speechInsecure": "服务地址非 HTTPS，为防泄露不会发送 Key。"
+  "speechInsecure": "服务地址非 HTTPS，为防泄露不会发送 Key。",
+  "speechCallModel": "通话模型",
+  "speechCallModelHint": "通话使用这个模型而不是聊天当前的模型；挂断后聊天恢复原来的模型。",
+  "speechCallModelChat": "与聊天相同",
+  "speechCallModelReset": "恢复为聊天的模型",
+  "speechCallModelResetHint": "通话将使用聊天当前的模型。"
 }

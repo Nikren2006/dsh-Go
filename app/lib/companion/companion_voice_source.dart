@@ -23,6 +23,11 @@ import '../speech/deepseek_speech.dart';
 /// API, paid by the signed-in account or the API key (deepseek_speech.dart).
 enum CompanionVoiceSource { deepseek, system, preset, openai, custom }
 
+/// The audio format asked of services that take one: OpenAI-compatible
+/// `/audio/speech` (`response_format`), and DeepSeek's (its API is PCM only:
+/// [wav] wraps it for players, [pcm] keeps it raw, [mp3] is unavailable).
+const companionVoiceFormats = ['wav', 'mp3', 'pcm'];
+
 /// Her style, for services that take one, when the person hasn't written their own.
 const companionVoiceStyleDefault = '用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。';
 
@@ -187,6 +192,7 @@ class CompanionVoiceSettings {
     this.follow = false,
     this.source = CompanionVoiceSource.system,
     this.deepseekVoice = 'stella',
+    this.audioFormat = 'wav',
     this.preset = 'mimo',
     this.presetKeys = const {},
     this.presetVoices = const {},
@@ -214,6 +220,10 @@ class CompanionVoiceSettings {
 
   /// [deepSeekVoices]: stella (海星) or tide (暗潮).
   final String deepseekVoice;
+
+  /// The audio format asked of the service (companionVoiceFormats): what the
+  /// OpenAI-compatible request carries, and what DeepSeek's reply is kept as.
+  final String audioFormat;
 
   /// The chosen [companionVoicePresets] id, and per preset its key (secure
   /// storage) and voice; one style for all that take one ('' for the default).
@@ -277,6 +287,7 @@ class CompanionVoiceSettings {
     bool? follow,
     CompanionVoiceSource? source,
     String? deepseekVoice,
+    String? audioFormat,
     String? preset,
     Map<String, String>? presetKeys,
     Map<String, String>? presetVoices,
@@ -298,6 +309,7 @@ class CompanionVoiceSettings {
     follow: follow ?? this.follow,
     source: source ?? this.source,
     deepseekVoice: deepseekVoice ?? this.deepseekVoice,
+    audioFormat: audioFormat ?? this.audioFormat,
     preset: preset ?? this.preset,
     presetKeys: presetKeys ?? this.presetKeys,
     presetVoices: presetVoices ?? this.presetVoices,
@@ -321,6 +333,7 @@ class CompanionVoiceSettings {
     'follow': follow,
     'source': source.name,
     'deepseekVoice': deepseekVoice,
+    'audioFormat': audioFormat,
     'preset': preset,
     'presetVoices': presetVoices,
     'presetStyle': presetStyle,
@@ -352,6 +365,7 @@ class CompanionVoiceSettings {
       follow: map['follow'] == true,
       source: CompanionVoiceSource.values.asNameMap()[map['source']] ?? d.source,
       deepseekVoice: deepSeekVoices.contains(map['deepseekVoice']) ? map['deepseekVoice'] as String : d.deepseekVoice,
+      audioFormat: companionVoiceFormats.contains(map['audioFormat']) ? map['audioFormat'] as String : d.audioFormat,
       preset: text('preset', d.preset),
       presetVoices: {
         if (voices is Map)
@@ -549,8 +563,8 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
           'model': settings.openaiModel.trim(),
           'input': text,
           'voice': settings.openaiVoice.trim(),
-          // Raw loudness for her mouth; servers that can't still answer in their own format.
-          'response_format': 'wav',
+          // What the person asked for; servers that can't still answer in their own format.
+          'response_format': settings.audioFormat,
           if (settings.openaiInstructions.trim().isNotEmpty) 'instructions': settings.openaiInstructions.trim(),
         }),
       ),
@@ -579,10 +593,16 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
     throw const CompanionVoiceError('not audio');
   }
   if (bytes.isEmpty) throw const CompanionVoiceError('empty reply');
+  // Raw PCM has no header to recognise: what was asked for is what it is.
+  if (kind == 'bin' && settings.audioFormat == 'pcm') {
+    return CompanionVoiceAudio(bytes, 'pcm');
+  }
   return CompanionVoiceAudio(bytes, kind);
 }
 
-/// One sentence from DeepSeek, as a WAV (her mouth reads its loudness).
+/// One sentence from DeepSeek, in the settings' format (its API is PCM only):
+/// [wav] wraps it for players and her mouth, [pcm] keeps it raw, [mp3] is not
+/// available there.
 Future<CompanionVoiceAudio> fetchDeepSeekCompanionVoice(
   CompanionVoiceSettings settings,
   String text,
@@ -623,7 +643,12 @@ Future<CompanionVoiceAudio> fetchDeepSeekCompanionVoice(
       pcm.add(reader.current);
     }
     if (pcm.isEmpty) throw const CompanionVoiceError('empty reply');
-    return CompanionVoiceAudio(deepSeekWav(pcm.takeBytes()), 'wav');
+    final data = pcm.takeBytes();
+    return switch (settings.audioFormat) {
+      'pcm' => CompanionVoiceAudio(data, 'pcm'),
+      'mp3' => throw const CompanionVoiceError('deepseek cannot produce mp3'),
+      _ => CompanionVoiceAudio(deepSeekWav(data), 'wav'),
+    };
   }
 
   try {

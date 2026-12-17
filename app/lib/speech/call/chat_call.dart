@@ -8,7 +8,9 @@ import 'dart:async';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../speech/speech_settings.dart';
 import '../../state/chat_state.dart';
+import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/notify_state.dart';
 import 'voice_call.dart';
@@ -30,6 +32,9 @@ class ChatCallConversation implements CallConversation {
   bool _sawRunning = false;
   String _last = '';
   Timer? _idle;
+
+  /// The session's model before the call's own took over, to give it back.
+  ModelSelection? _ownModel;
 
   @override
   Stream<CallReply> get replies => _replies.stream;
@@ -60,6 +65,7 @@ class ChatCallConversation implements CallConversation {
     // The call ended while its conversation was made: nothing to follow.
     if (id == null || _disposed) return false;
     _follow(id);
+    await _applyCallModel(id);
     final chat = _container.read(chatProvider(id).notifier);
     var state = _container.read(chatProvider(id));
     if (!state.controlReady && !await chat.waitForSync()) return false;
@@ -90,6 +96,29 @@ class ChatCallConversation implements CallConversation {
       if (_tracking && !_sawRunning) _done();
     });
     return true;
+  }
+
+  /// The call's dedicated model (设置 › 语音 › 通话模型), when picked: the
+  /// session talks with it from this line on. A failure keeps the conversation's
+  /// own model — a call with the wrong model is still a call.
+  Future<void> _applyCallModel(String id) async {
+    final saved = await _container.read(callSettingsProvider.notifier).ready();
+    if (!saved.hasCallModel) return;
+    final current = _container.read(chatProvider(id)).model;
+    if (current != null && current.provider == saved.callProvider && current.model == saved.callModel) return;
+    final client = _container.read(activeConnectionProvider).value?.client;
+    if (client == null) return;
+    _ownModel ??= current;
+    try {
+      await client.setModel(
+        id,
+        provider: saved.callProvider,
+        model: saved.callModel,
+        reasoningEffort: saved.callEffort.isEmpty ? null : saved.callEffort,
+      );
+    } on Object {
+      // No such route on this host: the conversation's model goes on.
+    }
   }
 
   void _changed(ChatState state) {
@@ -129,6 +158,7 @@ class ChatCallConversation implements CallConversation {
     _idle?.cancel();
     _sub?.close();
     _sub = null;
+    _restoreOwnModel();
     if (_id case final id?) {
       final active = _container.read(callChatProvider);
       if (active != null && active.sessionId == id) {
@@ -136,5 +166,23 @@ class ChatCallConversation implements CallConversation {
       }
     }
     unawaited(_replies.close());
+  }
+
+  /// The call ended: the conversation gets its own model back (what it had
+  /// before the call's one took over), so the chat is left as it was.
+  void _restoreOwnModel() {
+    final own = _ownModel;
+    final id = _id;
+    if (own == null || id == null) return;
+    _ownModel = null;
+    final client = _container.read(activeConnectionProvider).value?.client;
+    if (client == null) return;
+    unawaited(() async {
+      try {
+        await client.setModel(id, provider: own.provider, model: own.model, reasoningEffort: own.reasoningEffort);
+      } on Object {
+        // The call is over; the chat keeps whatever model last took over.
+      }
+    }());
   }
 }

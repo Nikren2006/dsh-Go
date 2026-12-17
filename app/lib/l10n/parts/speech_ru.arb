@@ -108,5 +108,10 @@
   "speechCallVisualRing": "Кольцо",
   "speechCallVisualMono": "Линия",
   "speechCallVisualGlass": "Сфера",
-  "speechInsecure": "URL сервиса не использует HTTPS — ключ не отправляется из соображений безопасности."
+  "speechInsecure": "URL сервиса не использует HTTPS — ключ не отправляется из соображений безопасности.",
+  "speechCallModel": "Модель звонка",
+  "speechCallModelHint": "Звонки используют эту модель вместо модели чата; после завершения звонка чат вернётся к своей модели.",
+  "speechCallModelChat": "Как в чате",
+  "speechCallModelReset": "Вернуть модель чата",
+  "speechCallModelResetHint": "Звонки будут использовать модель, выбранную в чате."
 }

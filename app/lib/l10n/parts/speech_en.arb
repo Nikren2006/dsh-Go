@@ -136,5 +136,10 @@
   "speechCallVisualRing": "Ring",
   "speechCallVisualMono": "Line",
   "speechCallVisualGlass": "Orb",
-  "speechInsecure": "Service URL isn't HTTPS—won't send your key."
+  "speechInsecure": "Service URL isn't HTTPS—won't send your key.",
+  "speechCallModel": "Call model",
+  "speechCallModelHint": "Calls talk with this model instead of the chat’s; the chat gets its own back when the call ends.",
+  "speechCallModelChat": "Same as the chat",
+  "speechCallModelReset": "Use the chat’s model",
+  "speechCallModelResetHint": "Calls go back to whatever model the chat has."
 }

@@ -144,6 +144,9 @@ class CallSettings {
     this.visual = CallVisual.glass,
     this.pause = CallPause.normal,
     this.background = true,
+    this.callProvider = '',
+    this.callModel = '',
+    this.callEffort = '',
   });
 
   /// Speaking over her stops her (else what is said while she talks is ignored).
@@ -171,6 +174,16 @@ class CallSettings {
   /// Keep the voice call running when the app goes to the background or screen locks.
   final bool background;
 
+  /// The model a 语音通话 talks with, as `provider`/`model` (+ effort) ids;
+  /// empty means the conversation's own model. Applied to the call's session
+  /// while it runs, and given back when the call ends.
+  final String callProvider;
+  final String callModel;
+  final String callEffort;
+
+  /// Whether a dedicated call model is picked at all.
+  bool get hasCallModel => callProvider.trim().isNotEmpty && callModel.trim().isNotEmpty;
+
   CallSettings copyWith({
     bool? bargeIn,
     bool? spoken,
@@ -181,6 +194,9 @@ class CallSettings {
     CallVisual? visual,
     CallPause? pause,
     bool? background,
+    String? callProvider,
+    String? callModel,
+    String? callEffort,
   }) => CallSettings(
     bargeIn: bargeIn ?? this.bargeIn,
     spoken: spoken ?? this.spoken,
@@ -191,6 +207,9 @@ class CallSettings {
     visual: visual ?? this.visual,
     pause: pause ?? this.pause,
     background: background ?? this.background,
+    callProvider: callProvider ?? this.callProvider,
+    callModel: callModel ?? this.callModel,
+    callEffort: callEffort ?? this.callEffort,
   );
 }
 
@@ -220,6 +239,9 @@ class CallSettingsController extends Notifier<CallSettings> {
         visual: CallVisual.values.asNameMap()[json['visual']] ?? CallVisual.glass,
         pause: CallPause.values.asNameMap()[json['pause']] ?? CallPause.normal,
         background: json['background'] != false,
+        callProvider: json['callProvider'] is String ? json['callProvider'] as String : '',
+        callModel: json['callModel'] is String ? json['callModel'] as String : '',
+        callEffort: json['callEffort'] is String ? json['callEffort'] as String : '',
       );
     } on Object {
       // Defaults for this run.
@@ -261,6 +283,9 @@ class CallSettingsController extends Notifier<CallSettings> {
         'visual': next.visual.name,
         'pause': next.pause.name,
         'background': next.background,
+        'callProvider': next.callProvider,
+        'callModel': next.callModel,
+        'callEffort': next.callEffort,
       }),
     );
   }

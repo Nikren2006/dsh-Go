@@ -388,7 +388,15 @@ class CompanionSpeaker {
   }
 
   Future<File> _write(String id, CompanionVoiceAudio audio) async {
-    final file = File('${(await _folder()).path}/companion-voice-$id.${audio.ext}');
+    final folder = await _folder();
+    // Raw PCM has no header for the player: wrap it (24 kHz, what the services
+    // answer) so it can be heard; the file keeps the playable format.
+    if (audio.ext == 'pcm') {
+      final file = File('${folder.path}/companion-voice-$id.wav');
+      await file.writeAsBytes(deepSeekWav(audio.bytes), flush: true);
+      return file;
+    }
+    final file = File('${folder.path}/companion-voice-$id.${audio.ext}');
     await file.writeAsBytes(audio.bytes, flush: true);
     return file;
   }

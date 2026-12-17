@@ -1443,5 +1443,7 @@
   "companionBindSessionDone": "Switched back to that chat.",
   "companionBindSessionUnsupported": "This host engine is too old to rebind an existing chat. Update the host first.",
   "companionBindSessionInUse": "That chat is already bound to another companion.",
-  "companionBindSessionFailed": "Couldn’t bind that chat. Try again later."
+  "companionBindSessionFailed": "Couldn’t bind that chat. Try again later.",
+  "companionVoiceFormat": "Audio format",
+  "companionVoiceFormatHelper": "The format asked of the voice service. WAV suits the mouth animation; PCM arrives raw and is wrapped in WAV to play; DeepSeek has no MP3."
 }

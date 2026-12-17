@@ -854,5 +854,7 @@
   "companionBindSessionDone": "Переключено обратно на этот чат.",
   "companionBindSessionUnsupported": "Движок на этом хосте слишком старый для привязки старого чата. Сначала обнови хост.",
   "companionBindSessionInUse": "Этот чат уже привязан к другому компаньону.",
-  "companionBindSessionFailed": "Не удалось привязать чат. Попробуй позже."
+  "companionBindSessionFailed": "Не удалось привязать чат. Попробуй позже.",
+  "companionVoiceFormat": "Формат аудио",
+  "companionVoiceFormatHelper": "Формат, который запрашивается у сервиса озвучки. WAV подходит для анимации губ; PCM приходит без заголовка и для воспроизведения оборачивается в WAV; DeepSeek не поддерживает MP3."
 }

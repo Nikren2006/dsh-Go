@@ -854,5 +854,7 @@
   "companionBindSessionDone": "Ya volviste a esa conversación.",
   "companionBindSessionUnsupported": "El motor de este host es demasiado antiguo para vincular una sesión existente. Actualiza el host primero.",
   "companionBindSessionInUse": "Esa conversación ya está vinculada a otro compañero.",
-  "companionBindSessionFailed": "No se pudo vincular. Inténtalo de nuevo más tarde."
+  "companionBindSessionFailed": "No se pudo vincular. Inténtalo de nuevo más tarde.",
+  "companionVoiceFormat": "Formato de audio",
+  "companionVoiceFormatHelper": "El formato que se pide al servicio de voz. WAV es para la animación de la boca; PCM llega sin cabecera y se envuelve en WAV para reproducir; DeepSeek no admite MP3."
 }

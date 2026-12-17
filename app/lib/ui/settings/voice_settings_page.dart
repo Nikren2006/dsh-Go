@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,11 +12,13 @@ import '../../speech/speech_settings.dart';
 import '../../state/android_features.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/models_state.dart';
 import '../../state/streaming_asr_model_state.dart';
 import '../../state/streaming_asr_state.dart' show SystemAsrReadiness, ohosStreamingAsrReadyProvider;
 import '../../state/voice_model_state.dart';
 import '../../state/voice_settings.dart';
 import '../../state/voice_state.dart';
+import '../chat/model_sheet.dart';
 import '../common/app_dialog.dart';
 import '../companion/companion_voice_page.dart';
 import '../providers/provider_widgets.dart';
@@ -46,6 +49,43 @@ String speechVoiceLabel(L10n l10n, CompanionVoiceSettings? voice) => switch (voi
   CompanionVoiceSettings(source: CompanionVoiceSource.openai) => l10n.companionVoiceOpenai,
   CompanionVoiceSettings(source: CompanionVoiceSource.custom) => l10n.companionVoiceCustom,
 };
+
+/// The model a call talks with, as picked in 设置 › 语音 (null: the chat's own).
+ModelSelection? callModelSelection(CallSettings call) => call.hasCallModel
+    ? ModelSelection(
+        provider: call.callProvider,
+        model: call.callModel,
+        reasoningEffort: call.callEffort.isEmpty ? null : call.callEffort,
+      )
+    : null;
+
+/// The call model's name for its row: the picked model, or 「same as the chat」.
+String _callModelLabel(BuildContext context, CallSettings call) {
+  final selection = callModelSelection(call);
+  if (selection == null) return context.l10n.speechCallModelChat;
+  final container = ProviderScope.containerOf(context, listen: false);
+  return modelShortName(selection, container.read(currentModelCatalogProvider));
+}
+
+Future<void> _pickCallModel(BuildContext context) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final calls = container.read(callSettingsProvider.notifier);
+  await showModelSheet(
+    context,
+    current: callModelSelection(container.read(callSettingsProvider)),
+    onSelected: (selection) {
+      unawaited(
+        calls.edit(
+          (saved) => saved.copyWith(
+            callProvider: selection.provider,
+            callModel: selection.model,
+            callEffort: selection.reasoningEffort ?? '',
+          ),
+        ),
+      );
+    },
+  );
+}
 
 /// The model's name as its authors write it (not translated).
 const voiceModelName = 'SenseVoice'; // l10n:keep model name
@@ -235,6 +275,25 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
               }),
               onTap: () => unawaited(showCallBackdropSheet(context)),
             ),
+            SettingsTile(
+              key: const ValueKey('speech-call-model'),
+              title: l10n.speechCallModel,
+              subtitle: l10n.speechCallModelHint,
+              value: Text(_callModelLabel(context, call)),
+              onTap: () => unawaited(_pickCallModel(context)),
+            ),
+            if (call.hasCallModel)
+              SettingsTile(
+                key: const ValueKey('speech-call-model-reset'),
+                title: l10n.speechCallModelReset,
+                subtitle: l10n.speechCallModelResetHint,
+                chevron: false,
+                onTap: () => unawaited(
+                  ref
+                      .read(callSettingsProvider.notifier)
+                      .edit((saved) => saved.copyWith(callProvider: '', callModel: '', callEffort: '')),
+                ),
+              ),
             SettingsSwitchTile(
               key: const ValueKey('speech-call-barge-in'),
               title: l10n.speechCallBargeIn,
