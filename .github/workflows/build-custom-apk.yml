@@ -68,16 +68,33 @@ jobs:
       - name: Build the arm64 runtime engine
         run: bash runtime/build-runtime.sh arm64-v8a
 
-      - name: Temporary signing key
+      - name: Materialize the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CUSTOM_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.CUSTOM_KEYSTORE_PASSWORD }}
         run: |
-          keytool -genkeypair -v -keystore "$RUNNER_TEMP/custom.jks" \
-            -storepass custompass -keypass custompass -alias dshgo \
-            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DSH Go Custom Build"
+          set -euo pipefail
+          store="$RUNNER_TEMP/custom.jks"
+          if [ -n "${KEYSTORE_BASE64:-}" ]; then
+            : "${KEYSTORE_PASSWORD:?missing CUSTOM_KEYSTORE_PASSWORD}"
+            umask 077
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$store"
+            umask 022
+            password="$KEYSTORE_PASSWORD"
+            echo "Signed with the repository's persistent key"
+          else
+            # No secret yet: a key that lives only for this job.
+            password=custompass
+            keytool -genkeypair -v -keystore "$store" \
+              -storepass "$password" -keypass "$password" -alias dshgo \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DSH Go Custom Build"
+            echo "No CUSTOM_KEYSTORE_BASE64 secret: temporary key for this job only"
+          fi
           {
-            echo "storeFile=$RUNNER_TEMP/custom.jks"
-            echo "storePassword=custompass"
+            echo "storeFile=$store"
+            echo "storePassword=$password"
             echo "keyAlias=dshgo"
-            echo "keyPassword=custompass"
+            echo "keyPassword=$password"
           } > app/android/key.properties
 
       - name: Build the replacement release APK
