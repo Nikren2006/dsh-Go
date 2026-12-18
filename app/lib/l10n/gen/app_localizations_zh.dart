@@ -27784,6 +27784,21 @@ class L10nZh extends L10n {
   String get speechLiveName => '流式识别模型';
 
   @override
+  String get speechLiveModelTitle => '识别模型';
+
+  @override
+  String get speechLiveModelPickerTitle => '选择转录模型';
+
+  @override
+  String get speechLiveModelImport => '从文件导入模型…';
+
+  @override
+  String get speechLiveModelImportFailed => '导入模型失败';
+
+  @override
+  String get speechLiveModelOfflineNote => '离线模型在语句停顿后出字，没有实时字幕';
+
+  @override
   String get speechLiveSystemName => '系统识别（普通话）';
 
   @override

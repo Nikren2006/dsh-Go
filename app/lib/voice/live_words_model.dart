@@ -20,7 +20,9 @@ Future<({StreamingAsrModel model, NativeTrial? trial})?> liveWordsModel(WidgetRe
       probe.close();
     }
   }
-  final models = await ref.read(streamingAsrModelStoreProvider.future);
-  final model = await models.installed();
-  return model == null ? null : (model: model, trial: models.trial);
+  final controller = ref.read(streamingAsrModelProvider.notifier);
+  await controller.loaded;
+  final entry = ref.read(streamingAsrModelProvider).selected;
+  final model = entry?.state.model;
+  return model == null ? null : (model: model, trial: controller.trialFor(entry!.id));
 }

@@ -29552,6 +29552,22 @@ class L10nEs extends L10n {
   String get speechLiveName => 'Reconocedor en streaming';
 
   @override
+  String get speechLiveModelTitle => 'Modelo de reconocimiento';
+
+  @override
+  String get speechLiveModelPickerTitle => 'Elegir modelo de transcripción';
+
+  @override
+  String get speechLiveModelImport => 'Importar modelo desde archivos…';
+
+  @override
+  String get speechLiveModelImportFailed => 'Error al importar';
+
+  @override
+  String get speechLiveModelOfflineNote =>
+      'Los modelos sin conexión muestran el texto tras una pausa; no hay palabras en vivo';
+
+  @override
   String get speechLiveSystemName => 'Reconocedor del sistema (mandarín)';
 
   @override

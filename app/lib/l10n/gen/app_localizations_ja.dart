@@ -27873,6 +27873,21 @@ class L10nJa extends L10n {
   String get speechLiveName => 'ストリーミング認識モデル';
 
   @override
+  String get speechLiveModelTitle => '認識モデル';
+
+  @override
+  String get speechLiveModelPickerTitle => '文字起こしモデルを選択';
+
+  @override
+  String get speechLiveModelImport => 'ファイルからモデルをインポート…';
+
+  @override
+  String get speechLiveModelImportFailed => 'インポートに失敗しました';
+
+  @override
+  String get speechLiveModelOfflineNote => 'オフラインモデルは一時停止後にテキストを表示します。リアルタイムの文字起こしはありません';
+
+  @override
   String get speechLiveSystemName => 'システム認識（中国語・普通話）';
 
   @override

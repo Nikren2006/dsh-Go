@@ -13,7 +13,11 @@ import 'native_trial.dart';
 import 'streaming_asr_model.dart';
 
 class StreamingAsrFile {
-  const StreamingAsrFile(this.name, this.bytes, this.sha256);
+  const StreamingAsrFile(this.name, this.bytes, this.sha256, {required this.role});
+
+  /// What the file is for inside its model; [StreamingAsrModelManifest.paths]
+  /// maps these roles onto the recognizer's config fields.
+  final String role;
   final String name;
   final int bytes;
   final String sha256;
@@ -24,32 +28,48 @@ class StreamingAsrModelManifest {
     required this.hosts,
     required this.repository,
     required this.revision,
-    required this.encoder,
-    required this.decoder,
-    required this.joiner,
-    required this.tokens,
+    required this.kind,
+    required this.files,
   });
 
   /// Tried in order for each file.
   final List<String> hosts;
   final String repository;
   final String revision;
-  final StreamingAsrFile encoder;
-  final StreamingAsrFile decoder;
-  final StreamingAsrFile joiner;
-  final StreamingAsrFile tokens;
+  final AsrModelKind kind;
+  final List<StreamingAsrFile> files;
 
-  List<StreamingAsrFile> get files => [encoder, decoder, joiner, tokens];
   int get bytes => files.fold(0, (sum, file) => sum + file.bytes);
 
   Uri url(String host, StreamingAsrFile file) => Uri.parse('$host/$repository/resolve/$revision/${file.name}');
 
-  StreamingAsrModel paths(String directory) => StreamingAsrModel(
-    encoder: '$directory/${encoder.name}',
-    decoder: '$directory/${decoder.name}',
-    joiner: '$directory/${joiner.name}',
-    tokens: '$directory/${tokens.name}',
-  );
+  StreamingAsrModel paths(String directory) => switch (kind) {
+    AsrModelKind.zipformer => StreamingAsrModel(
+      kind: kind,
+      encoder: _path('encoder', directory),
+      decoder: _path('decoder', directory),
+      joiner: _path('joiner', directory),
+      tokens: _path('tokens', directory),
+    ),
+    AsrModelKind.whisper => StreamingAsrModel(
+      kind: kind,
+      encoder: _path('encoder', directory),
+      decoder: _path('decoder', directory),
+      joiner: '',
+      tokens: _path('tokens', directory),
+    ),
+    AsrModelKind.dolphin => StreamingAsrModel(
+      kind: kind,
+      encoder: '',
+      decoder: '',
+      joiner: '',
+      tokens: _path('tokens', directory),
+      ctcModel: _path('model', directory),
+    ),
+  };
+
+  String _path(String role, String directory) =>
+      '$directory/${files.firstWhere((file) => file.role == role).name}';
 }
 
 const streamingAsrDefaultBytes = 198270793;
@@ -59,22 +79,33 @@ const streamingAsrDefaultManifest = StreamingAsrModelManifest(
   hosts: ['https://huggingface.co', 'https://hf-mirror.com'],
   repository: 'csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20',
   revision: '98590b7ed6443e77b714204da2757d75e1a642f4',
-  encoder: StreamingAsrFile(
-    'encoder-epoch-99-avg-1.int8.onnx',
-    181895032,
-    '8fa764187a261844f859d7143ebaa563af5d10adfece4c18a8f414c88cba2a9b',
-  ),
-  decoder: StreamingAsrFile(
-    'decoder-epoch-99-avg-1.int8.onnx',
-    13091040,
-    '1a70c593d71e53f023f5f55b0b4cfff5055abb786ee3992e5f63dc2e273cc4fa',
-  ),
-  joiner: StreamingAsrFile(
-    'joiner-epoch-99-avg-1.int8.onnx',
-    3228404,
-    '1ed689c5ed19dbaa725d9d191bb4822b5f4855a39e1ffd28cbc1f340d25b2ee0',
-  ),
-  tokens: StreamingAsrFile('tokens.txt', 56317, 'a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3'),
+  kind: AsrModelKind.zipformer,
+  files: [
+    StreamingAsrFile(
+      'encoder-epoch-99-avg-1.int8.onnx',
+      181895032,
+      '8fa764187a261844f859d7143ebaa563af5d10adfece4c18a8f414c88cba2a9b',
+      role: 'encoder',
+    ),
+    StreamingAsrFile(
+      'decoder-epoch-99-avg-1.int8.onnx',
+      13091040,
+      '1a70c593d71e53f023f5f55b0b4cfff5055abb786ee3992e5f63dc2e273cc4fa',
+      role: 'decoder',
+    ),
+    StreamingAsrFile(
+      'joiner-epoch-99-avg-1.int8.onnx',
+      3228404,
+      '1ed689c5ed19dbaa725d9d191bb4822b5f4855a39e1ffd28cbc1f340d25b2ee0',
+      role: 'joiner',
+    ),
+    StreamingAsrFile(
+      'tokens.txt',
+      56317,
+      'a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3',
+      role: 'tokens',
+    ),
+  ],
 );
 
 enum StreamingAsrDownloadPhase { downloading, verifying }

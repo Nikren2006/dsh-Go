@@ -29180,6 +29180,21 @@ class L10nEn extends L10n {
   String get speechLiveName => 'Streaming recognizer';
 
   @override
+  String get speechLiveModelTitle => 'Recognition model';
+
+  @override
+  String get speechLiveModelPickerTitle => 'Choose transcription model';
+
+  @override
+  String get speechLiveModelImport => 'Import model from files…';
+
+  @override
+  String get speechLiveModelImportFailed => 'Import failed';
+
+  @override
+  String get speechLiveModelOfflineNote => 'Offline models show text after a pause; there are no live words';
+
+  @override
   String get speechLiveSystemName => 'System recognizer (Mandarin)';
 
   @override
