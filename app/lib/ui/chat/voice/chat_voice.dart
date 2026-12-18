@@ -7,10 +7,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../speech/voice_cloud.dart';
+import '../../../speech/on_device_voice_cloud.dart';
 import '../../../state/account_state.dart';
 import '../../../state/android_features.dart';
 import '../../../state/connection_state.dart';
 import '../../../state/hosts_state.dart' show HostKind, activeHostProvider;
+import '../../../state/streaming_asr_model_state.dart';
 import '../../../state/streaming_asr_state.dart';
 import '../../../state/streaming_pcm_state.dart';
 import '../../../state/voice_model_state.dart';
@@ -37,7 +39,14 @@ VoiceInputController chatVoiceInput(WidgetRef ref, TextEditingController input, 
       return mounted() && ref.read(harmonyLocalVoiceProvider) ? voiceModeOnHarmonyLocal(mode) : mode;
     },
     harmony: () => ref.read(operatingSystemProvider) == 'ohos',
-    cloud: (mode) => ref.read(voiceCloudProvider)(mode),
+    cloud: (mode) async {
+      final cloud = await ref.read(voiceCloudProvider)(mode);
+      if (cloud != null || mode != VoiceMode.auto) return cloud;
+      // Automatic mode with no cloud payer: a catalog model chosen for the
+      // engine's languages recognizes instead of the engine's voice model.
+      final chosen = chosenOnDeviceModel(ref.read(streamingAsrModelProvider));
+      return chosen == null ? null : OnDeviceVoiceCloud(chosen);
+    },
     cloudLikely: () => ref.read(voiceCloudLikelyProvider)(),
     signedIn: () => ref.read(accountProvider).signedIn,
     liveWords: (onWords) async {

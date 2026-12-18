@@ -17,6 +17,8 @@ import '../state/connection_state.dart';
 import '../state/settings_state.dart';
 import '../state/streaming_asr_model_state.dart';
 import '../state/voice_settings.dart';
+import '../voice/streaming_asr_catalog.dart';
+import '../voice/streaming_asr_model.dart';
 import 'deepseek_speech.dart';
 import 'on_device_voice_cloud.dart';
 import 'speech_settings.dart';
@@ -187,13 +189,15 @@ class EngineVoiceCloud implements VoiceCloud {
 
 /// The recognizer a 语音通话 uses: it needs one that takes a recording (the
 /// phone's own service can't). The chosen mode's first, then DeepSeek's, then
-/// the engine's voice model, then the phone's own transcription model. With
-/// 本机识别通话语音 on, the phone's model goes first.
+/// a catalog model chosen for the engine's languages, then the engine's voice
+/// model, then the phone's own transcription model. With 本机识别通话语音 on,
+/// the phone's model goes first.
 final callRecognizerProvider = Provider<Future<VoiceCloud?> Function()>((ref) {
   return () async {
     final settings = ref.read(voiceSettingsProvider.notifier);
     final mode = await settings.ready();
     final cloud = ref.read(voiceCloudProvider);
+    final chosen = chosenOnDeviceModel(ref.read(streamingAsrModelProvider));
     Future<VoiceCloud?> onDevice() async {
       final model = ref.read(streamingAsrModelProvider).selected?.state.model;
       return model == null ? null : OnDeviceVoiceCloud(model);
@@ -217,10 +221,22 @@ final callRecognizerProvider = Provider<Future<VoiceCloud?> Function()>((ref) {
       final device = await onDevice();
       if (device != null) return device;
     }
+    Future<VoiceCloud?> chosenCloud() async => chosen == null ? null : OnDeviceVoiceCloud(chosen);
     return switch (mode) {
-      VoiceMode.engine => await engine() ?? await cloud(VoiceMode.deepseek) ?? await onDevice(),
-      VoiceMode.cloud => await cloud(VoiceMode.cloud) ?? await cloud(VoiceMode.deepseek) ?? await engine() ?? await onDevice(),
-      VoiceMode.auto || VoiceMode.deepseek || VoiceMode.system => await cloud(VoiceMode.deepseek) ?? await engine() ?? await onDevice(),
+      VoiceMode.engine => await engine() ?? await cloud(VoiceMode.deepseek) ?? await chosenCloud() ?? await onDevice(),
+      VoiceMode.cloud => await cloud(VoiceMode.cloud) ?? await cloud(VoiceMode.deepseek) ?? await chosenCloud() ?? await engine() ?? await onDevice(),
+      VoiceMode.auto || VoiceMode.deepseek || VoiceMode.system => await cloud(VoiceMode.deepseek) ?? await chosenCloud() ?? await engine() ?? await onDevice(),
     };
   };
 });
+
+/// The catalog model a person chose for languages the engine's cannot do:
+/// null while the default one (or nothing downloaded) stands. The default
+/// stays behind the engine's voice model; a chosen one is the recognizer.
+StreamingAsrModel? chosenOnDeviceModel(StreamingAsrModelsState models) {
+  final entry = models.selected;
+  if (entry == null || entry.id == streamingAsrDefaultEntryId) return null;
+  final model = entry.state.model;
+  if (model == null || model.isSystem) return null;
+  return model;
+}
