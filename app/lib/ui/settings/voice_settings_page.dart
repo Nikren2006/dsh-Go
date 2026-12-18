@@ -23,6 +23,7 @@ import '../speech/call/call_backdrop.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import 'asr_model_picker.dart';
 import 'remote_speech_settings.dart';
 import 'settings_widgets.dart';
 
@@ -124,6 +125,7 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && ref.read(activeHostProvider).kind != HostKind.relay) {
         unawaited(ref.read(voiceModelProvider.notifier).refresh());
+        unawaited(ref.read(streamingAsrModelProvider.notifier).refresh());
       }
     });
   }
@@ -219,7 +221,10 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
             title: l10n.speechLiveSection,
             footer: Text(ohos ? l10n.speechLiveSystemFooter : l10n.speechLiveFooter),
             // HarmonyOS captions use its own recognizer: nothing to download.
-            children: [ohos ? const SystemAsrCard() : const StreamingAsrModelCard()],
+            children: [
+              if (!ohos) const AsrModelPickerTile(),
+              ohos ? const SystemAsrCard() : const StreamingAsrModelCard(),
+            ],
           ),
         SettingsSection(
           title: l10n.speechCallSection,
@@ -650,14 +655,16 @@ class StreamingAsrModelCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
     // The download you watched finished: live captions are ready.
-    ref.listen(streamingAsrModelProvider.select((m) => m.status), (before, now) {
+    ref.listen(streamingAsrModelProvider.select((m) => m.selected?.state.status), (before, now) {
       if (now == StreamingAsrModelStatus.ready &&
           (before == StreamingAsrModelStatus.downloading || before == StreamingAsrModelStatus.verifying)) {
         Feel.finished();
       }
     });
-    final model = ref.watch(streamingAsrModelProvider);
+    final models = ref.watch(streamingAsrModelProvider);
+    final model = models.selected?.state ?? const StreamingAsrModelState();
     final controller = ref.read(streamingAsrModelProvider.notifier);
+    final selectedId = models.selectedId;
     final total = voiceModelMegabytes(model.totalBytes);
     final partial = model.doneBytes > 0 && model.doneBytes < model.totalBytes;
     final (status, statusColor) = switch (model.status) {
@@ -682,18 +689,18 @@ class StreamingAsrModelCard extends ConsumerWidget {
     final Widget? action = switch (model.status) {
       StreamingAsrModelStatus.absent || StreamingAsrModelStatus.failed => FilledButton(
         key: const ValueKey('live-model-download'),
-        onPressed: () => unawaited(controller.download()),
+        onPressed: () => unawaited(controller.download(selectedId)),
         child: Text(partial ? l10n.voiceModelResume : l10n.voiceModelDownload),
       ),
       StreamingAsrModelStatus.downloading || StreamingAsrModelStatus.verifying => OutlinedButton(
         key: const ValueKey('live-model-cancel'),
-        onPressed: () => unawaited(controller.cancel()),
+        onPressed: () => unawaited(controller.cancel(selectedId)),
         child: Text(l10n.commonCancel),
       ),
       StreamingAsrModelStatus.ready => OutlinedButton(
         key: const ValueKey('live-model-delete'),
         style: OutlinedButton.styleFrom(foregroundColor: colors.danger),
-        onPressed: () => unawaited(_delete(context, controller)),
+        onPressed: () => unawaited(_delete(context, controller, selectedId)),
         child: Text(l10n.commonDelete),
       ),
       _ => null,
@@ -742,7 +749,7 @@ class StreamingAsrModelCard extends ConsumerWidget {
     );
   }
 
-  static Future<void> _delete(BuildContext context, StreamingAsrModelController controller) async {
+  static Future<void> _delete(BuildContext context, StreamingAsrModelController controller, String id) async {
     final l10n = context.l10n;
     final ok = await showAppDialog<bool>(
       context: context,
@@ -764,7 +771,7 @@ class StreamingAsrModelCard extends ConsumerWidget {
     );
     if (ok != true) return;
     Feel.thud();
-    await controller.delete();
+    await controller.delete(id);
   }
 }
 

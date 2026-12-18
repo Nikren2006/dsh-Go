@@ -27924,6 +27924,21 @@ class L10nKo extends L10n {
   String get speechLiveName => '스트리밍 인식 모델';
 
   @override
+  String get speechLiveModelTitle => '인식 모델';
+
+  @override
+  String get speechLiveModelPickerTitle => '전사 모델 선택';
+
+  @override
+  String get speechLiveModelImport => '파일에서 모델 가져오기…';
+
+  @override
+  String get speechLiveModelImportFailed => '가져오기 실패';
+
+  @override
+  String get speechLiveModelOfflineNote => '오프라인 모델은 일시정지 후 텍스트를 표시하며 실시간 단어는 없습니다';
+
+  @override
   String get speechLiveSystemName => '시스템 인식 (중국어 표준어)';
 
   @override

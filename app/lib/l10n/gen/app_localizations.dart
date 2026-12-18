@@ -50783,6 +50783,36 @@ abstract class L10n {
   /// **'流式识别模型'**
   String get speechLiveName;
 
+  /// No description provided for @speechLiveModelTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别模型'**
+  String get speechLiveModelTitle;
+
+  /// No description provided for @speechLiveModelPickerTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择转录模型'**
+  String get speechLiveModelPickerTitle;
+
+  /// No description provided for @speechLiveModelImport.
+  ///
+  /// In zh, this message translates to:
+  /// **'从文件导入模型…'**
+  String get speechLiveModelImport;
+
+  /// No description provided for @speechLiveModelImportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入模型失败'**
+  String get speechLiveModelImportFailed;
+
+  /// No description provided for @speechLiveModelOfflineNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线模型在语句停顿后出字，没有实时字幕'**
+  String get speechLiveModelOfflineNote;
+
   /// No description provided for @speechLiveSystemName.
   ///
   /// In zh, this message translates to:

@@ -30447,6 +30447,21 @@ class L10nRu extends L10n {
   String get speechLiveName => 'Потоковая модель распознавания';
 
   @override
+  String get speechLiveModelTitle => 'Модель распознавания';
+
+  @override
+  String get speechLiveModelPickerTitle => 'Выбрать модель транскрипции';
+
+  @override
+  String get speechLiveModelImport => 'Импортировать модель из файлов…';
+
+  @override
+  String get speechLiveModelImportFailed => 'Не удалось импортировать модель';
+
+  @override
+  String get speechLiveModelOfflineNote => 'Офлайн-модель показывает текст после паузы; живых слов нет';
+
+  @override
   String get speechLiveSystemName => 'Системное распознавание (путунхуа)';
 
   @override

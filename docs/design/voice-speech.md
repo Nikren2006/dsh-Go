@@ -28,14 +28,14 @@
 ## 3. 端上流式识别后端（Android Sherpa-ONNX）
 
 - **Provider 契约**：
-  - `streamingAsrModelProvider`：管理 `download/cancel/delete/refresh`；删除模型前必须先停 PCM 旁路与识别器并等下载写盘结束。
-  - `streamingAsrManifestProvider`：支持换下载源，但强校验固定 SHA-256。
-  - `streamingAsrProvider`：长期 Dart isolate 运行推理；`StreamingAsrPartial` 为当前段假设，`StreamingAsrFinal` 后自动重置 stream（端点静音 1.0s，单段最长 110s）。
+  - `streamingAsrModelProvider`：按条目管理 `download/cancel/delete/refresh/select/importFiles`；删除模型前必须先停 PCM 旁路与识别器并等下载写盘结束。选中项与导入记录存 SharedPreferences；默认模型沿用原目录 `speech/streaming-asr`，其余在 `speech/streaming-asr/<id>`，导入的在 `speech/streaming-asr-custom/<id>`。
+  - `streaming_asr_catalog.dart`：内置目录（默认中英 zipformer、Whisper base、Dolphin small），每个文件固定 SHA-256、落盘即校验；导入的模型按文件名认类型（joiner→transducer，encoder+decoder→Whisper，单独 model→Dolphin），复制后算哈希，不再要求固定值。
+  - `streamingAsrProvider`：长期 Dart isolate 运行推理；`StreamingAsrPartial` 为当前段假设，`StreamingAsrFinal` 后自动重置 stream（端点静音 1.0s，单段最长 110s）。离线模型（Whisper/Dolphin）没有中间结果：PCM 进 `AsrSegmentBuffer`，语音后 0.8s 静音或 30s 上限成段，整段离线解码后发 `StreamingAsrFinal`。
   - `streamingPcmCaptureProvider`：仅开启 PCM 旁路，不独立抢占麦克风或权限。
 - **原生通道（`dsh/voice` + `dsh/voice/events`）**：
   - `streamingPcm({source: 'call'|'dictation', pcmSession})` 开启 / `{pcmSession}` 停止；事件发 `{type: 'pcm', bytes: Uint8List(640), rate: 16000, source, pcmSession}`（48/44.1 kHz 设备回退时连续重采样为 16 kHz / 20 ms）。
   - `voicePlatformEvents` 共享单一原生订阅；默认关闭 PCM 推送，停用/静音/旧 session 退役后的排队帧直接丢弃。
-- **模型与运行时**：`sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20`（Apache-2.0，仅安装 3 个 int8 ONNX + tokens），与 App 共用单一 ORT 库。
+- **模型与运行时**：默认 `sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20`（Apache-2.0，仅安装 3 个 int8 ONNX + tokens）；目录另有 `sherpa-onnx-whisper-base`（int8，96 语含俄语）与 `sherpa-onnx-dolphin-small-ctc-multi-lang-int8`（40 语含俄语），均可被用户导入的模型替代，与 App 共用单一 ORT 库。
 
 ## 最小验证命令
 

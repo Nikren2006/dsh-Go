@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
+import 'asr_segment.dart';
 import 'streaming_asr_model.dart';
 
 export 'streaming_asr_model.dart';
@@ -36,7 +37,7 @@ typedef StreamingAsrDecoderFactory = StreamingAsrDecoder Function(StreamingAsrMo
 
 /// 16 kHz mono PCM16LE in; ordered hypotheses out. This does not start the microphone.
 class StreamingAsr {
-  StreamingAsr({StreamingAsrDecoderFactory createDecoder = _SherpaDecoder.new})
+  StreamingAsr({StreamingAsrDecoderFactory createDecoder = _createSherpaDecoder})
     : _createDecoder = createDecoder; // ignore: prefer_initializing_formals
 
   final StreamingAsrDecoderFactory _createDecoder;
@@ -160,6 +161,23 @@ class _Result {
 
 class _Done {
   const _Done();
+}
+
+/// The default decoder per kind: the model's files must be there, the sherpa
+/// bindings load once, and an online transducer or an offline recognizer is
+/// built from them.
+StreamingAsrDecoder _createSherpaDecoder(StreamingAsrModel model) {
+  for (final path in model.files) {
+    final stat = File(path).statSync();
+    if (stat.type != FileSystemEntityType.file || stat.size == 0) {
+      throw FileSystemException('ASR model file is missing or empty', path);
+    }
+  }
+  sherpa.initBindings();
+  return switch (model.kind) {
+    AsrModelKind.zipformer => _SherpaDecoder(model),
+    AsrModelKind.whisper || AsrModelKind.dolphin => _OfflineSherpaDecoder(model),
+  };
 }
 
 class _Failure {
@@ -302,13 +320,6 @@ Future<void> _recognize((SendPort, StreamingAsrDecoderFactory) arguments) async 
 
 class _SherpaDecoder implements StreamingAsrDecoder {
   factory _SherpaDecoder(StreamingAsrModel model) {
-    for (final path in [model.encoder, model.decoder, model.joiner, model.tokens]) {
-      final stat = File(path).statSync();
-      if (stat.type != FileSystemEntityType.file || stat.size == 0) {
-        throw FileSystemException('ASR model file is missing or empty', path);
-      }
-    }
-    sherpa.initBindings();
     final recognizer = sherpa.OnlineRecognizer(
       sherpa.OnlineRecognizerConfig(
         model: sherpa.OnlineModelConfig(
@@ -378,5 +389,82 @@ class _SherpaDecoder implements StreamingAsrDecoder {
     } finally {
       _recognizer.free();
     }
+  }
+}
+
+/// An offline model (Whisper, Dolphin): the feed is buffered and a run of
+/// trailing silence ends the segment, which is then decoded in one go. There
+/// are no partial words — a segment's text arrives when the segment ends.
+class _OfflineSherpaDecoder implements StreamingAsrDecoder {
+  factory _OfflineSherpaDecoder(StreamingAsrModel model) {
+    final recognizer = sherpa.OfflineRecognizer(
+      sherpa.OfflineRecognizerConfig(
+        feat: sherpa.FeatureConfig(sampleRate: 16000),
+        model: switch (model.kind) {
+          AsrModelKind.whisper => sherpa.OfflineModelConfig(
+            tokens: model.tokens,
+            numThreads: 2,
+            debug: false,
+            whisper: sherpa.OfflineWhisperModelConfig(
+              encoder: model.encoder,
+              decoder: model.decoder,
+              task: 'transcribe',
+            ),
+          ),
+          _ => sherpa.OfflineModelConfig(
+            tokens: model.tokens,
+            numThreads: 2,
+            debug: false,
+            dolphin: sherpa.OfflineDolphinModelConfig(model: model.ctcModel),
+          ),
+        },
+      ),
+    );
+    return _OfflineSherpaDecoder._(recognizer);
+  }
+
+  _OfflineSherpaDecoder._(this._recognizer);
+
+  final sherpa.OfflineRecognizer _recognizer;
+  final _segment = AsrSegmentBuffer();
+  var _text = '';
+
+  @override
+  void feed(Float32List samples) {
+    _segment.add(samples);
+    if (_segment.ended) _decode();
+  }
+
+  void _decode() {
+    final stream = _recognizer.createStream();
+    try {
+      stream.acceptWaveform(samples: _segment.samples, sampleRate: 16000);
+      _recognizer.decode(stream);
+      _text = _recognizer.getResult(stream).text.trim();
+    } finally {
+      stream.free();
+    }
+  }
+
+  @override
+  String get text => _text;
+
+  @override
+  bool get isEndpoint => _segment.ended;
+
+  @override
+  void reset() {
+    _segment.reset();
+    _text = '';
+  }
+
+  @override
+  void finish() {
+    if (_segment.hasSpeech) _decode();
+  }
+
+  @override
+  void close() {
+    _recognizer.free();
   }
 }

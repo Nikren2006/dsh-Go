@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dsh_app/voice/streaming_asr_download.dart';
+import 'package:dsh_app/voice/streaming_asr_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Four small files served like Hugging Face's `resolve` URLs.
@@ -43,16 +44,23 @@ void main() {
     for (final (i, name) in ['e.onnx', 'd.onnx', 'j.onnx', 'tokens.txt'].indexed)
       name: Uint8List.fromList(List.generate(3000 + i, (k) => (k * 31 + i) & 0xff)),
   };
-  StreamingAsrFile file(String name, {String? hash}) =>
-      StreamingAsrFile(name, files[name]!.length, hash ?? sha256.convert(files[name]!).toString());
+  StreamingAsrFile file(String name, {String? hash}) => StreamingAsrFile(
+    name,
+    files[name]!.length,
+    hash ?? sha256.convert(files[name]!).toString(),
+    role: switch (name) {
+      'e.onnx' => 'encoder',
+      'd.onnx' => 'decoder',
+      'j.onnx' => 'joiner',
+      _ => 'tokens',
+    },
+  );
   StreamingAsrModelManifest manifest(List<String> hosts, {String? tokensHash}) => StreamingAsrModelManifest(
     hosts: hosts,
     repository: 'k2/zipformer',
     revision: 'abc',
-    encoder: file('e.onnx'),
-    decoder: file('d.onnx'),
-    joiner: file('j.onnx'),
-    tokens: file('tokens.txt', hash: tokensHash),
+    kind: AsrModelKind.zipformer,
+    files: [file('e.onnx'), file('d.onnx'), file('j.onnx'), file('tokens.txt', hash: tokensHash)],
   );
 
   late Directory dir;
@@ -129,6 +137,7 @@ void main() {
       'e.onnx',
       files['e.onnx']!.length - 100,
       sha256.convert(files['e.onnx']!).toString(),
+      role: 'encoder',
     );
     final store = StreamingAsrModelStore(
       dir,
@@ -136,10 +145,8 @@ void main() {
         hosts: [host.origin],
         repository: 'k2/zipformer',
         revision: 'abc',
-        encoder: short,
-        decoder: file('d.onnx'),
-        joiner: file('j.onnx'),
-        tokens: file('tokens.txt'),
+        kind: AsrModelKind.zipformer,
+        files: [short, file('d.onnx'), file('j.onnx'), file('tokens.txt')],
       ),
     );
     await expectLater(store.download(), throwsA(isA<HttpException>()));

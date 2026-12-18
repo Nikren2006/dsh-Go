@@ -9,6 +9,7 @@ import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/streaming_asr_model_state.dart';
 import 'package:dsh_app/state/voice_model_state.dart';
 import 'package:dsh_app/ui/settings/voice_settings_page.dart';
+import 'package:dsh_app/voice/streaming_asr_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,7 +56,20 @@ class FixedVoiceModel extends VoiceModelController {
 /// The streaming recognizer's card, not downloaded (the real one would look for files).
 class _NoStreamingModel extends StreamingAsrModelController {
   @override
-  StreamingAsrModelState build() => const StreamingAsrModelState(status: StreamingAsrModelStatus.absent);
+  StreamingAsrModelsState build() => StreamingAsrModelsState(
+    selectedId: streamingAsrDefaultEntryId,
+    entries: [
+      for (final entry in streamingAsrCatalog)
+        StreamingAsrModelEntry(
+          id: entry.id,
+          name: entry.name,
+          languages: entry.languages,
+          kind: entry.kind,
+          totalBytes: entry.bytes,
+          state: const StreamingAsrModelState(status: StreamingAsrModelStatus.absent),
+        ),
+    ],
+  );
 }
 
 final _noStreamingModel = streamingAsrModelProvider.overrideWith(_NoStreamingModel.new);
