@@ -11526,6 +11526,13 @@ class L10nRu extends L10n {
   String get companionBindSessionFailed => 'Не удалось привязать чат. Попробуй позже.';
 
   @override
+  String get companionVoiceFormat => 'Формат аудио';
+
+  @override
+  String get companionVoiceFormatHelper =>
+      'Формат, который запрашивается у сервиса озвучки. WAV подходит для анимации губ; PCM приходит без заголовка и для воспроизведения оборачивается в WAV; DeepSeek не поддерживает MP3.';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return 'В «$room» ждут твоего решения: $question';
   }
@@ -30661,6 +30668,22 @@ class L10nRu extends L10n {
 
   @override
   String get speechInsecure => 'URL сервиса не использует HTTPS — ключ не отправляется из соображений безопасности.';
+
+  @override
+  String get speechCallModel => 'Модель звонка';
+
+  @override
+  String get speechCallModelHint =>
+      'Звонки используют эту модель вместо модели чата; после завершения звонка чат вернётся к своей модели.';
+
+  @override
+  String get speechCallModelChat => 'Как в чате';
+
+  @override
+  String get speechCallModelReset => 'Вернуть модель чата';
+
+  @override
+  String get speechCallModelResetHint => 'Звонки будут использовать модель, выбранную в чате.';
 
   @override
   String starPromptTitle(int hours) {

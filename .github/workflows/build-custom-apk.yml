@@ -109,7 +109,7 @@ jobs:
         run: |
           gh release create "$TAG" custom-apks/dsh-go-custom-release.apk custom-apks/dsh-go-custom-side.apk custom-apks/SHA256SUMS \
             --title "Custom build $BUILD_NAME" \
-            --notes "Custom APKs: Russian UI, audio format choice (wav/mp3/pcm) and a dedicated call model. The side variant installs next to the released app (own package, own data). Built from ${GITHUB_SHA}." \
+            --notes "Custom APKs: Russian UI, audio format choice (wav/mp3/pcm), a dedicated call model, and custom transcription models (a catalog with Russian-capable Whisper and Dolphin models, plus importing your own model files). The side variant installs next to the released app (own package, own data). Built from ${GITHUB_SHA}." \
             --prerelease
           gh release view "$TAG" --json url -q .url | tee -a "$GITHUB_STEP_SUMMARY"
 

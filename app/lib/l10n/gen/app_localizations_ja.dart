@@ -10540,6 +10540,13 @@ class L10nJa extends L10n {
   String get companionBindSessionFailed => '紐づけられませんでした。後でもう一度お試しください。';
 
   @override
+  String get companionVoiceFormat => '音声フォーマット';
+
+  @override
+  String get companionVoiceFormatHelper =>
+      '音声サービスに要求するフォーマットです。WAV は口アニメーション向け、PCM は生データのため再生時に WAV で包みます。DeepSeek は MP3 非対応です。';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return '「$room」があなたの判断を待っているよ：$question';
   }
@@ -28077,6 +28084,21 @@ class L10nJa extends L10n {
 
   @override
   String get speechInsecure => 'サービスURLがHTTPSではないため、漏えい防止のためキーを送信しません。';
+
+  @override
+  String get speechCallModel => '通話モデル';
+
+  @override
+  String get speechCallModelHint => '通話はチャットのモデルの代わりにこのモデルを使用します。通話終了後、チャットは元のモデルに戻ります。';
+
+  @override
+  String get speechCallModelChat => 'チャットと同じ';
+
+  @override
+  String get speechCallModelReset => 'チャットのモデルに戻す';
+
+  @override
+  String get speechCallModelResetHint => '通話はチャットで選択中のモデルを使用します。';
 
   @override
   String starPromptTitle(int hours) {

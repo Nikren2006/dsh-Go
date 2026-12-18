@@ -19403,6 +19403,18 @@ abstract class L10n {
   /// **'没绑上，稍后再试一次。'**
   String get companionBindSessionFailed;
 
+  /// No description provided for @companionVoiceFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'音频格式'**
+  String get companionVoiceFormat;
+
+  /// No description provided for @companionVoiceFormatHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'向服务请求这个格式的音频。WAV 适合口型动画；PCM 是裸数据，播放时会包上 WAV；DeepSeek 不支持 MP3。'**
+  String get companionVoiceFormatHelper;
+
   /// No description provided for @companionHiveLineDecide.
   ///
   /// In zh, this message translates to:
@@ -51178,6 +51190,36 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'服务地址非 HTTPS，为防泄露不会发送 Key。'**
   String get speechInsecure;
+
+  /// No description provided for @speechCallModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'通话模型'**
+  String get speechCallModel;
+
+  /// No description provided for @speechCallModelHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'通话使用这个模型而不是聊天当前的模型；挂断后聊天恢复原来的模型。'**
+  String get speechCallModelHint;
+
+  /// No description provided for @speechCallModelChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'与聊天相同'**
+  String get speechCallModelChat;
+
+  /// No description provided for @speechCallModelReset.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复为聊天的模型'**
+  String get speechCallModelReset;
+
+  /// No description provided for @speechCallModelResetHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'通话将使用聊天当前的模型。'**
+  String get speechCallModelResetHint;
 
   /// The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.
   ///

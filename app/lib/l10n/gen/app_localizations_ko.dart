@@ -10566,6 +10566,13 @@ class L10nKo extends L10n {
   String get companionBindSessionFailed => '연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
   @override
+  String get companionVoiceFormat => '오디오 형식';
+
+  @override
+  String get companionVoiceFormatHelper =>
+      '음성 서비스에 요청하는 형식입니다. WAV는 입 모양 애니메이션에 적합하고, PCM은 원시 데이터라 재생 시 WAV로 감싸며, DeepSeek은 MP3를 지원하지 않습니다.';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return '\'$room\' 방에서 결정을 기다리고 있어요: $question';
   }
@@ -28129,6 +28136,21 @@ class L10nKo extends L10n {
 
   @override
   String get speechInsecure => '서비스 URL이 HTTPS가 아니라 유출 방지를 위해 키를 전송하지 않아요.';
+
+  @override
+  String get speechCallModel => '통화 모델';
+
+  @override
+  String get speechCallModelHint => '통화는 채팅 모델 대신 이 모델을 사용합니다. 통화 종료 후 채팅은 원래 모델로 돌아갑니다.';
+
+  @override
+  String get speechCallModelChat => '채팅과 동일';
+
+  @override
+  String get speechCallModelReset => '채팅 모델 사용';
+
+  @override
+  String get speechCallModelResetHint => '통화는 채팅의 현재 모델을 사용합니다.';
 
   @override
   String starPromptTitle(int hours) {

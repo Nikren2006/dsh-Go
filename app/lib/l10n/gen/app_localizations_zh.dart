@@ -10521,6 +10521,12 @@ class L10nZh extends L10n {
   String get companionBindSessionFailed => '没绑上，稍后再试一次。';
 
   @override
+  String get companionVoiceFormat => '音频格式';
+
+  @override
+  String get companionVoiceFormatHelper => '向服务请求这个格式的音频。WAV 适合口型动画；PCM 是裸数据，播放时会包上 WAV；DeepSeek 不支持 MP3。';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return '「$room」那边等你拿个主意：$question';
   }
@@ -27987,6 +27993,21 @@ class L10nZh extends L10n {
 
   @override
   String get speechInsecure => '服务地址非 HTTPS，为防泄露不会发送 Key。';
+
+  @override
+  String get speechCallModel => '通话模型';
+
+  @override
+  String get speechCallModelHint => '通话使用这个模型而不是聊天当前的模型；挂断后聊天恢复原来的模型。';
+
+  @override
+  String get speechCallModelChat => '与聊天相同';
+
+  @override
+  String get speechCallModelReset => '恢复为聊天的模型';
+
+  @override
+  String get speechCallModelResetHint => '通话将使用聊天当前的模型。';
 
   @override
   String starPromptTitle(int hours) {
