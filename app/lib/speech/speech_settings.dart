@@ -147,6 +147,7 @@ class CallSettings {
     this.callProvider = '',
     this.callModel = '',
     this.callEffort = '',
+    this.onDeviceRecognition = false,
   });
 
   /// Speaking over her stops her (else what is said while she talks is ignored).
@@ -184,6 +185,10 @@ class CallSettings {
   /// Whether a dedicated call model is picked at all.
   bool get hasCallModel => callProvider.trim().isNotEmpty && callModel.trim().isNotEmpty;
 
+  /// Recognize a call's speech with the phone's own transcription model
+  /// (the one chosen under 实时字幕), before any cloud or engine recognizer.
+  final bool onDeviceRecognition;
+
   CallSettings copyWith({
     bool? bargeIn,
     bool? spoken,
@@ -197,6 +202,7 @@ class CallSettings {
     String? callProvider,
     String? callModel,
     String? callEffort,
+    bool? onDeviceRecognition,
   }) => CallSettings(
     bargeIn: bargeIn ?? this.bargeIn,
     spoken: spoken ?? this.spoken,
@@ -210,6 +216,7 @@ class CallSettings {
     callProvider: callProvider ?? this.callProvider,
     callModel: callModel ?? this.callModel,
     callEffort: callEffort ?? this.callEffort,
+    onDeviceRecognition: onDeviceRecognition ?? this.onDeviceRecognition,
   );
 }
 
@@ -242,6 +249,7 @@ class CallSettingsController extends Notifier<CallSettings> {
         callProvider: json['callProvider'] is String ? json['callProvider'] as String : '',
         callModel: json['callModel'] is String ? json['callModel'] as String : '',
         callEffort: json['callEffort'] is String ? json['callEffort'] as String : '',
+        onDeviceRecognition: json['onDeviceRecognition'] == true,
       );
     } on Object {
       // Defaults for this run.
@@ -286,6 +294,7 @@ class CallSettingsController extends Notifier<CallSettings> {
         'callProvider': next.callProvider,
         'callModel': next.callModel,
         'callEffort': next.callEffort,
+        'onDeviceRecognition': next.onDeviceRecognition,
       }),
     );
   }

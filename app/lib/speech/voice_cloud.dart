@@ -15,8 +15,10 @@ import 'package:http/http.dart' as http;
 import '../state/account_state.dart';
 import '../state/connection_state.dart';
 import '../state/settings_state.dart';
+import '../state/streaming_asr_model_state.dart';
 import '../state/voice_settings.dart';
 import 'deepseek_speech.dart';
+import 'on_device_voice_cloud.dart';
 import 'speech_settings.dart';
 
 abstract class VoiceCloud {
@@ -185,12 +187,17 @@ class EngineVoiceCloud implements VoiceCloud {
 
 /// The recognizer a 语音通话 uses: it needs one that takes a recording (the
 /// phone's own service can't). The chosen mode's first, then DeepSeek's, then
-/// the engine's voice model.
+/// the engine's voice model, then the phone's own transcription model. With
+/// 本机识别通话语音 on, the phone's model goes first.
 final callRecognizerProvider = Provider<Future<VoiceCloud?> Function()>((ref) {
   return () async {
     final settings = ref.read(voiceSettingsProvider.notifier);
     final mode = await settings.ready();
     final cloud = ref.read(voiceCloudProvider);
+    Future<VoiceCloud?> onDevice() async {
+      final model = ref.read(streamingAsrModelProvider).selected?.state.model;
+      return model == null ? null : OnDeviceVoiceCloud(model);
+    }
     Future<VoiceCloud?> engine() async {
       final client = ref.read(activeConnectionProvider).value?.client;
       if (client == null || (client.isRemote && !settings.allowsRemote(client))) return null;
@@ -205,10 +212,15 @@ final callRecognizerProvider = Provider<Future<VoiceCloud?> Function()>((ref) {
       return null;
     }
 
+    if ((await ref.read(callSettingsProvider.notifier).ready()).onDeviceRecognition) {
+      // Chosen but its model not downloaded yet: the call still gets one.
+      final device = await onDevice();
+      if (device != null) return device;
+    }
     return switch (mode) {
-      VoiceMode.engine => await engine() ?? await cloud(VoiceMode.deepseek),
-      VoiceMode.cloud => await cloud(VoiceMode.cloud) ?? await cloud(VoiceMode.deepseek) ?? await engine(),
-      VoiceMode.auto || VoiceMode.deepseek || VoiceMode.system => await cloud(VoiceMode.deepseek) ?? await engine(),
+      VoiceMode.engine => await engine() ?? await cloud(VoiceMode.deepseek) ?? await onDevice(),
+      VoiceMode.cloud => await cloud(VoiceMode.cloud) ?? await cloud(VoiceMode.deepseek) ?? await engine() ?? await onDevice(),
+      VoiceMode.auto || VoiceMode.deepseek || VoiceMode.system => await cloud(VoiceMode.deepseek) ?? await engine() ?? await onDevice(),
     };
   };
 });

@@ -8516,6 +8516,8 @@
   "speechCallModelChat": "채팅과 동일",
   "speechCallModelReset": "채팅 모델 사용",
   "speechCallModelResetHint": "통화는 채팅의 현재 모델을 사용합니다.",
+  "speechCallOnDevice": "통화 음성을 기기에서 인식",
+  "speechCallOnDeviceHint": "통화는 '라이브 자막'에서 선택한 전사 모델로 기기에서 인식됩니다. 녹음은 업로드되지 않습니다. 먼저 모델을 다운로드하세요.",
   "starPromptTitle": "{hours, plural, =0{작은 고래가 DSH Go에서 함께한 지 벌써 30분이 되었어요⁠~} =1{작은 고래가 DSH Go에서 함께한 지 벌써 1시간이 되었어요⁠~} other{작은 고래가 DSH Go에서 함께한 지 벌써 {hours}시간이 되었어요⁠~}}",
   "starPromptBody": "DSH Go는 무료 오픈소스 프로젝트예요. 모바일 경험이 조금이라도 편해졌다면 GitHub Star로 응원해 주세요. 작은 고래에게 정말 큰 힘이 돼요!",
   "starPromptPlea": "부탁드려요~ 정말 큰 힘이 된답니다!!",

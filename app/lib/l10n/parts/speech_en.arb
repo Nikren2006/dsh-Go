@@ -146,5 +146,7 @@
   "speechCallModelHint": "Calls talk with this model instead of the chat’s; the chat gets its own back when the call ends.",
   "speechCallModelChat": "Same as the chat",
   "speechCallModelReset": "Use the chat’s model",
-  "speechCallModelResetHint": "Calls go back to whatever model the chat has."
+  "speechCallModelResetHint": "Calls go back to whatever model the chat has.",
+  "speechCallOnDevice": "Recognize call speech on this phone",
+  "speechCallOnDeviceHint": "Calls are recognized on the phone with the transcription model chosen under Live captions; nothing is uploaded. Download the model first."
 }

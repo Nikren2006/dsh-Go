@@ -8516,6 +8516,8 @@
   "speechCallModelChat": "Igual que el chat",
   "speechCallModelReset": "Usar el modelo del chat",
   "speechCallModelResetHint": "Las llamadas vuelven al modelo que tenga el chat.",
+  "speechCallOnDevice": "Reconocer la voz de las llamadas en el teléfono",
+  "speechCallOnDeviceHint": "Las llamadas se reconocen en el teléfono con el modelo de transcripción elegido en Subtítulos en vivo; no se sube nada. Descarga el modelo primero.",
   "starPromptTitle": "{hours, plural, =0{Esta ballenita ya lleva media hora acompañándote en DSH Go⁠~} one{Esta ballenita ya lleva una hora acompañándote en DSH Go⁠~} other{Esta ballenita ya lleva {hours} horas acompañándote en DSH Go⁠~}}",
   "starPromptBody": "DSH Go es gratuito y de código abierto. Si ha hecho un poco más agradable usar tu teléfono, ¡apóyalo con una Star! Significa muchísimo para esta ballenita.",
   "starPromptPlea": "¡Por favor~ De verdad importa muchísimo!",

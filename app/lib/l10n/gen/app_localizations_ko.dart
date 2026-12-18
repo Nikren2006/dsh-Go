@@ -28153,6 +28153,12 @@ class L10nKo extends L10n {
   String get speechCallModelResetHint => '통화는 채팅의 현재 모델을 사용합니다.';
 
   @override
+  String get speechCallOnDevice => '통화 음성을 기기에서 인식';
+
+  @override
+  String get speechCallOnDeviceHint => '통화는 \'라이브 자막\'에서 선택한 전사 모델로 기기에서 인식됩니다. 녹음은 업로드되지 않습니다. 먼저 모델을 다운로드하세요.';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

@@ -29792,6 +29792,13 @@ class L10nEs extends L10n {
   String get speechCallModelResetHint => 'Las llamadas vuelven al modelo que tenga el chat.';
 
   @override
+  String get speechCallOnDevice => 'Reconocer la voz de las llamadas en el teléfono';
+
+  @override
+  String get speechCallOnDeviceHint =>
+      'Las llamadas se reconocen en el teléfono con el modelo de transcripción elegido en Subtítulos en vivo; no se sube nada. Descarga el modelo primero.';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

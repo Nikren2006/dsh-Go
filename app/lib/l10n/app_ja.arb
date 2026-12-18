@@ -8516,6 +8516,8 @@
   "speechCallModelChat": "チャットと同じ",
   "speechCallModelReset": "チャットのモデルに戻す",
   "speechCallModelResetHint": "通話はチャットで選択中のモデルを使用します。",
+  "speechCallOnDevice": "通話音声を端末で認識",
+  "speechCallOnDeviceHint": "通話は「ライブ字幕」で選択した文字起こしモデルを端末で認識します。録音はアップロードされません。先にモデルをダウンロードしてください。",
   "starPromptTitle": "{hours, plural, =0{このクジラはもう30分、DSH Goでいっしょに過ごしてるよ⁠〜} =1{このクジラはもう1時間、DSH Goでいっしょに過ごしてるよ⁠〜} other{このクジラはもう{hours}時間、DSH Goでいっしょに過ごしてるよ⁠〜}}",
   "starPromptBody": "これは無料のオープンソースプロジェクトです。モバイル体験が少しでも良くなっていたら、ぜひStarで応援してください！このクジラにとって大きな励みになります！",
   "starPromptPlea": "お願いします〜 本当にすごく大事なんです！！",

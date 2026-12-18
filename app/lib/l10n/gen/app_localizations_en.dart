@@ -29414,6 +29414,13 @@ class L10nEn extends L10n {
   String get speechCallModelResetHint => 'Calls go back to whatever model the chat has.';
 
   @override
+  String get speechCallOnDevice => 'Recognize call speech on this phone';
+
+  @override
+  String get speechCallOnDeviceHint =>
+      'Calls are recognized on the phone with the transcription model chosen under Live captions; nothing is uploaded. Download the model first.';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

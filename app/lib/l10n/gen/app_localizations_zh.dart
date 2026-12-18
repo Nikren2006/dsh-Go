@@ -28010,6 +28010,12 @@ class L10nZh extends L10n {
   String get speechCallModelResetHint => '通话将使用聊天当前的模型。';
 
   @override
+  String get speechCallOnDevice => '本机识别通话语音';
+
+  @override
+  String get speechCallOnDeviceHint => '通话用「实时字幕」所选的转录模型在手机上识别，不上传录音；需先下载模型。';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

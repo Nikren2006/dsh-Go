@@ -118,5 +118,7 @@
   "speechCallModelHint": "Las llamadas usan este modelo en lugar del del chat; al terminar, el chat recupera el suyo.",
   "speechCallModelChat": "Igual que el chat",
   "speechCallModelReset": "Usar el modelo del chat",
-  "speechCallModelResetHint": "Las llamadas vuelven al modelo que tenga el chat."
+  "speechCallModelResetHint": "Las llamadas vuelven al modelo que tenga el chat.",
+  "speechCallOnDevice": "Reconocer la voz de las llamadas en el teléfono",
+  "speechCallOnDeviceHint": "Las llamadas se reconocen en el teléfono con el modelo de transcripción elegido en Subtítulos en vivo; no se sube nada. Descarga el modelo primero."
 }

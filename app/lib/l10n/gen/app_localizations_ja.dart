@@ -28101,6 +28101,12 @@ class L10nJa extends L10n {
   String get speechCallModelResetHint => '通話はチャットで選択中のモデルを使用します。';
 
   @override
+  String get speechCallOnDevice => '通話音声を端末で認識';
+
+  @override
+  String get speechCallOnDeviceHint => '通話は「ライブ字幕」で選択した文字起こしモデルを端末で認識します。録音はアップロードされません。先にモデルをダウンロードしてください。';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

@@ -32,6 +32,7 @@
   - `streaming_asr_catalog.dart`：内置目录（默认中英 zipformer、Whisper base、Dolphin small），每个文件固定 SHA-256、落盘即校验；导入的模型按文件名认类型（joiner→transducer，encoder+decoder→Whisper，单独 model→Dolphin），复制后算哈希，不再要求固定值。
   - `streamingAsrProvider`：长期 Dart isolate 运行推理；`StreamingAsrPartial` 为当前段假设，`StreamingAsrFinal` 后自动重置 stream（端点静音 1.0s，单段最长 110s）。离线模型（Whisper/Dolphin）没有中间结果：PCM 进 `AsrSegmentBuffer`，语音后 0.8s 静音或 30s 上限成段，整段离线解码后发 `StreamingAsrFinal`。
   - `streamingPcmCaptureProvider`：仅开启 PCM 旁路，不独立抢占麦克风或权限。
+  - 通话识别（`callRecognizerProvider`）：所选模式 → DeepSeek → 引擎语音模型 → 端上转录模型（`OnDeviceVoiceCloud`，整段解码见 `voice/offline_transcribe.dart`）；开启「本机识别通话语音」时端上模型最优先，模型未下载则落回原链。
 - **原生通道（`dsh/voice` + `dsh/voice/events`）**：
   - `streamingPcm({source: 'call'|'dictation', pcmSession})` 开启 / `{pcmSession}` 停止；事件发 `{type: 'pcm', bytes: Uint8List(640), rate: 16000, source, pcmSession}`（48/44.1 kHz 设备回退时连续重采样为 16 kHz / 20 ms）。
   - `voicePlatformEvents` 共享单一原生订阅；默认关闭 PCM 推送，停用/静音/旧 session 退役后的排队帧直接丢弃。

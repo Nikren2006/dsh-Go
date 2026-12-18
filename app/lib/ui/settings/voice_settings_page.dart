@@ -306,6 +306,13 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
               value: call.bargeIn,
               onChanged: (on) => unawaited(calls.edit((saved) => saved.copyWith(bargeIn: on))),
             ),
+            SettingsSwitchTile(
+              key: const ValueKey('speech-call-on-device'),
+              title: l10n.speechCallOnDevice,
+              subtitle: l10n.speechCallOnDeviceHint,
+              value: call.onDeviceRecognition,
+              onChanged: (on) => unawaited(calls.edit((saved) => saved.copyWith(onDeviceRecognition: on))),
+            ),
             SettingsSegmentTile<CallPause>(
               key: const ValueKey('speech-call-pause'),
               title: l10n.speechCallPause,

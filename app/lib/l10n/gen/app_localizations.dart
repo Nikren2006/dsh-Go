@@ -51221,6 +51221,18 @@ abstract class L10n {
   /// **'通话将使用聊天当前的模型。'**
   String get speechCallModelResetHint;
 
+  /// No description provided for @speechCallOnDevice.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机识别通话语音'**
+  String get speechCallOnDevice;
+
+  /// No description provided for @speechCallOnDeviceHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'通话用「实时字幕」所选的转录模型在手机上识别，不上传录音；需先下载模型。'**
+  String get speechCallOnDeviceHint;
+
   /// The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.
   ///
   /// In zh, this message translates to:

@@ -30686,6 +30686,13 @@ class L10nRu extends L10n {
   String get speechCallModelResetHint => 'Звонки будут использовать модель, выбранную в чате.';
 
   @override
+  String get speechCallOnDevice => 'Распознавать речь в звонках на телефоне';
+
+  @override
+  String get speechCallOnDeviceHint =>
+      'Звонки распознаются на телефоне выбранной выше моделью транскрипции; запись не отправляется. Сначала скачайте модель.';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
