@@ -6,6 +6,7 @@
   "plugslotsSurfaceMessageActions": "Меню сообщения",
   "plugslotsSurfaceComposerStrip": "Строка статуса",
   "plugslotsSurfacePanel": "Панели",
+  "plugslotsSurfaceCustom": "Пользовательское",
   "plugslotsNativeUi": "Нативный интерфейс",
   "plugslotsIssueCount": "{count, plural, one{{count} проблема} few{{count} проблемы} many{{count} проблем} other{{count} проблемы}}",
   "plugslotsAllGood": "Без проблем",

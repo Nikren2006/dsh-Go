@@ -22565,6 +22565,9 @@ class L10nZh extends L10n {
   String get plugslotsSurfacePanel => '面板';
 
   @override
+  String get plugslotsSurfaceCustom => '自定义';
+
+  @override
   String get plugslotsNativeUi => '原生界面';
 
   @override

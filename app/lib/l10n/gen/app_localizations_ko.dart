@@ -22675,6 +22675,9 @@ class L10nKo extends L10n {
   String get plugslotsSurfacePanel => '패널';
 
   @override
+  String get plugslotsSurfaceCustom => '사용자 정의';
+
+  @override
   String get plugslotsNativeUi => '네이티브 UI';
 
   @override

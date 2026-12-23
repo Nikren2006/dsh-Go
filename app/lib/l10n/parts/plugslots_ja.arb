@@ -6,6 +6,7 @@
   "plugslotsSurfaceMessageActions": "メッセージメニュー",
   "plugslotsSurfaceComposerStrip": "ステータスバー",
   "plugslotsSurfacePanel": "パネル",
+  "plugslotsSurfaceCustom": "カスタム",
   "plugslotsNativeUi": "ネイティブ UI",
   "plugslotsIssueCount": "{count}件の問題",
   "plugslotsAllGood": "正常",

@@ -37,6 +37,7 @@ import '../plugin_detail_sheet.dart' show showBundleSheet;
 import '../seats/plugin_seat_page.dart';
 import '../seats/seat_links.dart' show seatBundleOf, seatEntryTitle, seatWebOpenerProvider, seatWebTarget;
 import '../seats/session_plugins_tab.dart' show sessionPluginPlanProvider;
+import 'native_custom.dart';
 import 'native_panel.dart';
 
 /// The measured geometry (`chat_plugins_sheet_test.dart`).
@@ -81,6 +82,20 @@ final chatNativePanelsProvider = Provider.autoDispose<List<NativePanel>>((ref) {
     return byName != 0 ? byName : a.id.compareTo(b.id);
   });
   return panels;
+});
+
+/// The conversation's custom native views, by plugin name.
+final chatNativeCustomsProvider = Provider.autoDispose<List<NativeCustom>>((ref) {
+  final customs = [
+    for (final p in ref.watch(nativeContributionsProvider).plugins)
+      if (p.native && ref.watch(nativeSurfaceOnProvider((p.package, NativeSurface.custom)))) ...p.customs,
+  ];
+  final names = {for (final c in customs) c.package: ref.watch(nativePluginTitleProvider(c.package)).toLowerCase()};
+  customs.sort((a, b) {
+    final byName = names[a.package]!.compareTo(names[b.package]!);
+    return byName != 0 ? byName : a.id.compareTo(b.id);
+  });
+  return customs;
 });
 
 /// The web plugins' chat-page parts of one conversation.
@@ -133,7 +148,9 @@ final chatWebPluginsProvider = Provider.autoDispose.family<ChatWebPlugins, Strin
 /// Whether the sheet has anything: the entry capsule shows only then.
 final chatPluginsHaveContentProvider = Provider.autoDispose.family<bool, String>(
   (ref, sessionId) =>
-      ref.watch(chatNativePanelsProvider).isNotEmpty || !ref.watch(chatWebPluginsProvider(sessionId)).isEmpty,
+      ref.watch(chatNativePanelsProvider).isNotEmpty ||
+      ref.watch(chatNativeCustomsProvider).isNotEmpty ||
+      !ref.watch(chatWebPluginsProvider(sessionId)).isEmpty,
 );
 
 /// The conversation's plugin tabs (`sidebar.right.pane.tab`) and views
@@ -163,11 +180,12 @@ class ChatPluginsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final native = ref.watch(chatNativePanelsProvider);
+    final customs = ref.watch(chatNativeCustomsProvider);
     final web = ref.watch(chatWebPluginsProvider(sessionId));
     final bottom = MediaQuery.paddingOf(context).bottom;
     // Everything went (a plugin switched off) while it was open: nothing to
     // stay open for.
-    if (native.isEmpty && web.isEmpty) {
+    if (native.isEmpty && customs.isEmpty && web.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) unawaited(Navigator.of(context).maybePop());
       });
@@ -195,8 +213,15 @@ class ChatPluginsSheet extends ConsumerWidget {
                     child: NativePanelView(panel: panel, sessionId: sessionId),
                   ),
                 ],
+                for (final (i, custom) in customs.indexed) ...[
+                  if (i > 0 || native.isNotEmpty) const SizedBox(height: ChatPluginsMetrics.gap),
+                  KeyedSubtree(
+                    key: ValueKey('chat-plugins-custom|${custom.package}|${custom.id}'),
+                    child: NativeCustomView(custom: custom, sessionId: sessionId),
+                  ),
+                ],
                 if (!web.isEmpty) ...[
-                  if (native.isNotEmpty) const SizedBox(height: ChatPluginsMetrics.gap + 4),
+                  if (native.isNotEmpty || customs.isNotEmpty) const SizedBox(height: ChatPluginsMetrics.gap + 4),
                   _WebPlugins(web: web, sessionId: sessionId),
                 ],
               ],

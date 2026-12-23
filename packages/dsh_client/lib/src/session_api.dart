@@ -373,10 +373,11 @@ class DshClient {
     String? workspaceId,
     String? agentPreset,
     String? sessionId,
+    bool? root,
   }) async {
     final value = asMapOrEmpty(
       await rpc.call('session/create', {
-        'request': {'workspaceId': ?workspaceId, 'cwd': ?cwd, 'sessionId': ?sessionId, 'agentPreset': ?agentPreset},
+        'request': {'workspaceId': ?workspaceId, 'cwd': ?cwd, 'sessionId': ?sessionId, 'agentPreset': ?agentPreset, 'root': ?root},
       }),
     );
     return SessionCreated(asString(value['sessionId']) ?? '', asString(value['agentPreset']));

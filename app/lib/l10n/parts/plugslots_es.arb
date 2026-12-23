@@ -6,6 +6,7 @@
   "plugslotsSurfaceMessageActions": "Menú de mensaje",
   "plugslotsSurfaceComposerStrip": "Línea de estado",
   "plugslotsSurfacePanel": "Paneles",
+  "plugslotsSurfaceCustom": "Personalizado",
   "plugslotsNativeUi": "Interfaz nativa",
   "plugslotsIssueCount": "{count, plural, one{1 problema} other{{count} problemas}}",
   "plugslotsAllGood": "Sin problemas",

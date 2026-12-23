@@ -24624,6 +24624,9 @@ class L10nRu extends L10n {
   String get plugslotsSurfacePanel => 'Панели';
 
   @override
+  String get plugslotsSurfaceCustom => 'Пользовательское';
+
+  @override
   String get plugslotsNativeUi => 'Нативный интерфейс';
 
   @override

@@ -19,7 +19,8 @@ enum NativeSurface {
   panel(DshGoSurfaces.panels, DshGoSurfaces.panel),
   composerTools(DshGoSurfaces.composerTools, DshGoSurfaces.composerTools),
   sessionActions(DshGoSurfaces.sessionActions, DshGoSurfaces.sessionActions),
-  turnNote(DshGoSurfaces.turnNote, DshGoSurfaces.turnNote);
+  turnNote(DshGoSurfaces.turnNote, DshGoSurfaces.turnNote),
+  custom(DshGoSurfaces.custom, DshGoSurfaces.custom);
 
   const NativeSurface(this.wire, this.invoke);
 
@@ -37,6 +38,7 @@ enum NativeSurface {
     composerTools => appL10n.plugslotsSurfaceComposerTools,
     sessionActions => appL10n.plugslotsSurfaceSessionActions,
     turnNote => appL10n.plugslotsSurfaceTurnNote,
+    custom => appL10n.plugslotsSurfaceCustom,
   };
 
   static NativeSurface? byWire(String wire) => values.where((s) => s.wire == wire).firstOrNull;
@@ -309,6 +311,45 @@ class NativePanel {
   int get hashCode => Object.hash(package, id, title, icon, live, micro, Object.hashAllUnordered(placement));
 }
 
+/// A native view the plugin shows on its own page.
+@immutable
+class NativeCustom {
+  const NativeCustom({
+    required this.package,
+    required this.id,
+    required this.title,
+    this.icon,
+    this.view,
+    this.live = false,
+  });
+
+  final String package;
+  final String id;
+  final String title;
+
+  /// IconName.
+  final String? icon;
+
+  /// The plugin's view file, or null to open its page.
+  final String? view;
+
+  /// The plugin pushes data after the view.
+  final bool live;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NativeCustom &&
+      other.package == package &&
+      other.id == id &&
+      other.title == title &&
+      other.icon == icon &&
+      other.view == view &&
+      other.live == live;
+
+  @override
+  int get hashCode => Object.hash(package, id, title, icon, view, live);
+}
+
 /// One plugin's native part as the app shows it.
 @immutable
 class NativePlugin {
@@ -332,6 +373,7 @@ class NativePlugin {
     this.media = const [],
     this.micro = const [],
     this.overlays = const [],
+    this.customs = const [],
   });
 
   final String package;
@@ -372,6 +414,9 @@ class NativePlugin {
   final List<String> micro;
   final List<DshGoOverlay> overlays;
 
+  /// Custom views declared by the plugin.
+  final List<NativeCustom> customs;
+
   /// The native part shows ([state] is `ok`).
   bool get native => state == 'ok';
 
@@ -386,7 +431,8 @@ class NativePlugin {
       composerActions.isEmpty &&
       messageActions.isEmpty &&
       strips.isEmpty &&
-      panels.isEmpty;
+      panels.isEmpty &&
+      customs.isEmpty;
 
   @override
   bool operator ==(Object other) =>
@@ -409,7 +455,8 @@ class NativePlugin {
       setEquals(other.capabilities, capabilities) &&
       listEquals(other.media, media) &&
       listEquals(other.micro, micro) &&
-      listEquals(other.overlays, overlays);
+      listEquals(other.overlays, overlays) &&
+      listEquals(other.customs, customs);
 
   @override
   int get hashCode => Object.hash(
@@ -420,6 +467,7 @@ class NativePlugin {
     Object.hashAll(messageActions),
     Object.hashAll(strips),
     Object.hashAll(panels),
+    Object.hashAll(customs),
     Object.hashAll(issues),
   );
 }
@@ -540,6 +588,15 @@ NativePlugin _plugin(DshGoPlugin p, Set<String> features) {
   final tools = actions(NativeSurface.composerTools, p.composerTools, NativeLimits.toolLabelMax);
   final sessionActions = actions(NativeSurface.sessionActions, p.sessionActions, NativeLimits.menuLabelMax);
   final turnNotes = p.turnNotes.take(1).toList();
+  final customs = [
+    for (final custom in p.customs.where((x) => x.ready).take(NativeLimits.panelsPerPlugin))
+      NativeCustom(
+        package: p.pkg,
+        id: custom.id,
+        title: cut(custom.title, NativeLimits.panelTitleMax),
+        icon: custom.icon,
+      ),
+  ];
   return NativePlugin(
     package: p.pkg,
     title: p.title,
@@ -556,6 +613,7 @@ NativePlugin _plugin(DshGoPlugin p, Set<String> features) {
     composerTools: List.unmodifiable(tools),
     sessionActions: List.unmodifiable(sessionActions),
     turnNotes: List.unmodifiable(turnNotes),
+    customs: List.unmodifiable(customs),
     issues: List.unmodifiable(issues),
     declared: {
       if (composer.isNotEmpty) NativeSurface.composerActions,
@@ -565,6 +623,7 @@ NativePlugin _plugin(DshGoPlugin p, Set<String> features) {
       if (tools.isNotEmpty) NativeSurface.composerTools,
       if (sessionActions.isNotEmpty) NativeSurface.sessionActions,
       if (turnNotes.isNotEmpty) NativeSurface.turnNote,
+      if (customs.isNotEmpty) NativeSurface.custom,
     },
     capabilities: p.capabilities,
     media: p.capabilities.contains('audio') ? p.media : const [],

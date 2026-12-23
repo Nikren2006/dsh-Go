@@ -34,6 +34,7 @@ import 'linux_section.dart';
 import 'local_uninstall.dart';
 import 'reset_outcome.dart';
 import 'root_maintenance_banner.dart';
+import 'root_mode_tile.dart';
 import 'log_view.dart';
 import 'workspace_recovery_settings.dart';
 
@@ -160,6 +161,7 @@ class EngineScreen extends ConsumerWidget {
                   onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setAutoStartLocal(v)),
                 ),
                 if (guest) const SafeModeAutoSwitch(icon: null),
+                if (guest) const RootModeSwitchTile(),
                 // iOS has no rescue profile of its own (SafeModeSettingsTiles is Android's and HarmonyOS's).
                 if (guest || ref.watch(operatingSystemProvider) == 'ohos')
                   const SafeModeSettingsTiles(showAutoSwitch: false, icon: false),
