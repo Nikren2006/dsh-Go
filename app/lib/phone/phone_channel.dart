@@ -1582,6 +1582,32 @@ class PhoneChannel {
 
   Future<PhoneResult> prepareRoot() => _result('prepareRoot');
 
+  Future<Map<String, dynamic>?> rootModeStatus() async {
+    try {
+      final result = await _channel.invokeMethod<Map>('rootModeStatus');
+      return result?.cast<String, dynamic>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> setRootForSessions(bool enabled) async {
+    try {
+      final result = await _channel.invokeMethod<Map>('setRootForSessions', {'enabled': enabled});
+      return result?['ok'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<String?> executeAsRoot(String command) async {
+    try {
+      return await _channel.invokeMethod<String>('executeAsRoot', {'command': command});
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<bool> requestPrivilegedPermission(String provider) =>
       _bool('requestShizukuPermission', {'provider': provider});
 

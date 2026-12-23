@@ -726,6 +726,14 @@ NativeSurfaceKey nativePanelKey(NativePanel panel, DshGoScope scope) => NativeSu
   live: panel.live,
 );
 
+NativeSurfaceKey nativeCustomKey(NativeCustom custom, DshGoScope scope) => NativeSurfaceKey(
+  package: custom.package,
+  surface: NativeSurface.custom,
+  id: custom.id,
+  scope: scope,
+  live: false,
+);
+
 Future<void> _runEffect(
   BuildContext context,
   WidgetRef ref,

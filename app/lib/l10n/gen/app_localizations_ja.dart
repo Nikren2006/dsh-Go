@@ -22627,6 +22627,9 @@ class L10nJa extends L10n {
   String get plugslotsSurfacePanel => 'パネル';
 
   @override
+  String get plugslotsSurfaceCustom => 'カスタム';
+
+  @override
   String get plugslotsNativeUi => 'ネイティブ UI';
 
   @override

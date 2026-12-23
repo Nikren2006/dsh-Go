@@ -150,7 +150,7 @@ class NativeSurfaceController extends Notifier<NativeSurfaceState> {
   HostRef? _host;
   NativeSurfaceState? _retained;
 
-  bool get _panel => key.surface == NativeSurface.panel;
+  bool get _panel => key.surface == NativeSurface.panel || key.surface == NativeSurface.custom;
 
   @override
   NativeSurfaceState build() {
@@ -174,6 +174,7 @@ class NativeSurfaceController extends Notifier<NativeSurfaceState> {
         if (plugin == null || !plugin.native) return false;
         return switch (key.surface) {
           NativeSurface.panel => plugin.panels.any((panel) => panel.id == key.id),
+          NativeSurface.custom => plugin.customs.any((custom) => custom.id == key.id),
           NativeSurface.turnNote => plugin.turnNotes.contains(key.id),
           _ => plugin.strips.any((strip) => strip.id == key.id),
         };
@@ -226,7 +227,8 @@ class NativeSurfaceController extends Notifier<NativeSurfaceState> {
       _data = view.data;
       _set(NativeSurfaceState(view: view.view, data: view.data, title: view.title, loading: false));
       final stream = ref.read(nativeStreamProvider);
-      if ((view.live || key.live) && stream != null && _sub == null) _follow(stream, data: view.data);
+      final follow = key.surface == NativeSurface.custom ? view.live : (view.live || key.live);
+      if (follow && stream != null && _sub == null) _follow(stream, data: view.data);
     } on DshException catch (e) {
       if (!ref.mounted || read != _reads) return;
       final code = e is DshRemoteException && e.code.startsWith('dsh-go/') && !e.code.startsWith('dsh-go/http-')

@@ -17,6 +17,7 @@ import '../../common/empty_view.dart';
 import '../../common/list_page_row.dart';
 import '../../shell/page_frame.dart';
 import '../../theme/app_icons.dart';
+import 'native_custom.dart';
 import 'native_panel.dart';
 
 /// `3.2 KB`, `860 B`.
@@ -37,6 +38,7 @@ IconData _surfaceIcon(NativeSurface surface) => switch (surface) {
   NativeSurface.composerTools => AppIcons.add,
   NativeSurface.sessionActions => AppIcons.more,
   NativeSurface.turnNote => AppIcons.info,
+  NativeSurface.custom => AppIcons.panel,
 };
 
 /// The packages a bundle's native parts can sit in: its own, and each component's.
@@ -54,21 +56,28 @@ class NativePluginPanels extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(nativeSurfaceOnProvider((package, NativeSurface.panel)))) return const SizedBox.shrink();
-    final panels = ref.watch(
-      nativeContributionsProvider.select(
-        (c) => c.plugin(package)?.panels.where((p) => p.placement.contains(DshGoPanel.pluginPage)).toList(),
-      ),
-    );
-    if (panels == null || panels.isEmpty) return const SizedBox.shrink();
+    final panelsOn = ref.watch(nativeSurfaceOnProvider((package, NativeSurface.panel)));
+    final customsOn = ref.watch(nativeSurfaceOnProvider((package, NativeSurface.custom)));
+    final plugin = ref.watch(nativeContributionsProvider.select((c) => c.plugin(package)));
+    final panels = panelsOn
+        ? plugin?.panels.where((p) => p.placement.contains(DshGoPanel.pluginPage)).toList()
+        : null;
+    final customs = customsOn ? plugin?.customs : null;
+    if ((panels == null || panels.isEmpty) && (customs == null || customs.isEmpty)) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final panel in panels)
+        for (final panel in panels ?? const <NativePanel>[])
           Padding(
             key: ValueKey('plugin-page-panel|$package|${panel.id}'),
             padding: const EdgeInsets.only(top: 12),
             child: NativePanelView(panel: panel),
+          ),
+        for (final custom in customs ?? const <NativeCustom>[])
+          Padding(
+            key: ValueKey('plugin-page-custom|$package|${custom.id}'),
+            padding: const EdgeInsets.only(top: 12),
+            child: NativeCustomView(custom: custom),
           ),
       ],
     );

@@ -69,10 +69,11 @@ abstract final class DshGoSurfaces {
   static const composerTools = 'composer.tools';
   static const sessionActions = 'session.actions';
   static const turnNote = 'turn.note';
+  static const custom = 'custom';
 
   /// What an app that draws the newer places says in [DshGoCaps.surfaces]. A bridge moves a panel
   /// that asked only for [DshGoPanel.pluginPage] somewhere else for an app that doesn't list it.
-  static const all = [...v1, composerTools, sessionActions, turnNote, DshGoPanel.pluginPage];
+  static const all = [...v1, composerTools, sessionActions, turnNote, custom, DshGoPanel.pluginPage];
 }
 
 // -----------------------------------------------------------------------------
@@ -391,6 +392,7 @@ class DshGoPlugin {
     this.composerTools = const [],
     this.sessionActions = const [],
     this.turnNotes = const [],
+    this.customs = const [],
     this.issues = const [],
     this.capabilities = const {},
     this.media = const [],
@@ -421,6 +423,7 @@ class DshGoPlugin {
       panels: list(DshGoSurfaces.panels, DshGoPanel.fromJson),
       composerTools: list(DshGoSurfaces.composerTools, DshGoAction.fromJson),
       sessionActions: list(DshGoSurfaces.sessionActions, DshGoAction.fromJson),
+      customs: list(DshGoSurfaces.custom, DshGoCustom.fromJson),
       turnNotes: [
         for (final item in asListOrEmpty(contributes[DshGoSurfaces.turnNote]))
           if (asMap(item) case final note? when asBool(note['ready']) ?? false) ?asString(note['id']),
@@ -458,6 +461,7 @@ class DshGoPlugin {
   final List<DshGoAction> messageActions;
   final List<DshGoStrip> strips;
   final List<DshGoPanel> panels;
+  final List<DshGoCustom> customs;
   final List<DshGoIssue> issues;
 
   /// v1.2 declarations (empty for v1.1 plugins): the capabilities, and the
@@ -466,6 +470,41 @@ class DshGoPlugin {
   final List<String> media;
   final List<String> micro;
   final List<DshGoOverlay> overlays;
+}
+
+/// A custom plugin view (`custom`): a plugin-owned GUI element.
+class DshGoCustom {
+  const DshGoCustom({
+    required this.id,
+    required this.title,
+    this.icon,
+    this.placement = const [DshGoPanel.sessionTab],
+    this.ready = true,
+  });
+
+  static DshGoCustom? fromJson(Object? json) {
+    final map = asMap(json);
+    final id = asString(map?['id']);
+    if (map == null || id == null || id.isEmpty) return null;
+    final placement = map['placement'];
+    return DshGoCustom(
+      id: id,
+      title: asString(map['title']) ?? id,
+      icon: asString(map['icon']),
+      placement: placement == null
+          ? const [DshGoPanel.sessionTab]
+          : placement is String
+          ? [placement]
+          : asStringList(placement),
+      ready: asBool(map['ready']) ?? true,
+    );
+  }
+
+  final String id;
+  final String title;
+  final String? icon;
+  final List<String> placement;
+  final bool ready;
 }
 
 /// The Host's native contributions.

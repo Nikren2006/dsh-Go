@@ -27,7 +27,7 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | { [key:
 export type { View, ViewNode, ViewBinding as Binding, Manifest, ContributionsIssue as Issue }
 export type Effect = InvokeEffect
 export type StaticEffect = InvokeStaticEffect
-export type Surface = 'composer.actions' | 'message.actions' | 'composer.strip' | 'panels' | 'composer.tools' | 'session.actions' | 'turn.note'
+export type Surface = 'composer.actions' | 'message.actions' | 'composer.strip' | 'panels' | 'composer.tools' | 'session.actions' | 'turn.note' | 'custom'
 export type Component = ViewNode['type']
 export type Tone = Exclude<ViewTone, ViewBinding>
 export type Icon = Exclude<ViewIcon, ViewBinding>

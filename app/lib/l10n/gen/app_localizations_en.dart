@@ -23630,6 +23630,9 @@ class L10nEn extends L10n {
   String get plugslotsSurfacePanel => 'Panels';
 
   @override
+  String get plugslotsSurfaceCustom => 'Custom';
+
+  @override
   String get plugslotsNativeUi => 'Native UI';
 
   @override

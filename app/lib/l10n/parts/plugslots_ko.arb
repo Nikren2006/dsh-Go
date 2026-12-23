@@ -6,6 +6,7 @@
   "plugslotsSurfaceMessageActions": "메시지 메뉴",
   "plugslotsSurfaceComposerStrip": "상태 표시줄",
   "plugslotsSurfacePanel": "패널",
+  "plugslotsSurfaceCustom": "사용자 정의",
   "plugslotsNativeUi": "네이티브 UI",
   "plugslotsIssueCount": "문제 {count}건",
   "plugslotsAllGood": "정상",

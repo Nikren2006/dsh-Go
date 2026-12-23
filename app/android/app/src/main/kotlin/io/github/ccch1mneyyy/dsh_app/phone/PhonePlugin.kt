@@ -449,6 +449,18 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
             }
             "setCompanionSessions" -> result.success(control.setCompanionSessions((call.arguments as? Map<*, *>)?.get("ids")))
             "androidShellStatus" -> async(result, shortControl = true) { control.shell.status() }
+            "rootModeStatus" -> async(result, shortControl = true) { control.background.rootModeService.status() }
+            "setRootForSessions" -> {
+                val args = call.arguments as? Map<*, *>
+                val enabled = args?.get("enabled") as? Boolean == true
+                val ok = control.background.rootModeService.setRootForSessions(enabled)
+                result.success(mapOf("ok" to ok))
+            }
+            "executeAsRoot" -> {
+                val command = call.argument<String>("command")
+                if (command == null) result.success(null)
+                else async(result) { control.background.rootModeService.executeAsRoot(command) }
+            }
             "configureAndroidShell" -> {
                 val args = call.arguments as? Map<*, *>
                 val enabled = args?.get("enabled") as? Boolean

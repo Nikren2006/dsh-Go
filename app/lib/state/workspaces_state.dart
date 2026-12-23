@@ -562,11 +562,12 @@ Future<SessionCreated> createSessionInWorkspace(
   String? workspaceId, {
   String? cwd,
   String? agentPreset,
+  bool? root,
   void Function()? checkCurrent,
   PresetFallback? onPresetFallback,
 }) async {
   try {
-    return await _createSessionIn(client, workspaceId, cwd, agentPreset, checkCurrent);
+    return await _createSessionIn(client, workspaceId, cwd, agentPreset, checkCurrent, root);
   } on DshRemoteException catch (e) {
     if (e.code != 'agent-preset/not-found' && e.code != 'agent-preset/no-default') rethrow;
     checkCurrent?.call();
@@ -574,7 +575,7 @@ Future<SessionCreated> createSessionInWorkspace(
     final missing = e.code == 'agent-preset/no-default' ? null : (named is String ? named : agentPreset);
     final instead = presetInsteadOfMissing(await client.listAgentPresets());
     if (instead == null || instead.id == missing) rethrow;
-    final created = await _createSessionIn(client, workspaceId, cwd, instead.id, checkCurrent);
+    final created = await _createSessionIn(client, workspaceId, cwd, instead.id, checkCurrent, root);
     onPresetFallback?.call(missing, instead.id);
     return created;
   }
@@ -586,14 +587,15 @@ Future<SessionCreated> _createSessionIn(
   String? cwd,
   String? agentPreset,
   void Function()? checkCurrent,
+  bool? root,
 ) async {
   checkCurrent?.call();
-  if (workspaceId == null) return client.createSession(cwd: cwd, agentPreset: agentPreset);
+  if (workspaceId == null) return client.createSession(cwd: cwd, agentPreset: agentPreset, root: root);
   try {
-    return await client.createSession(workspaceId: workspaceId, agentPreset: agentPreset);
+    return await client.createSession(workspaceId: workspaceId, agentPreset: agentPreset, root: root);
   } on DshRemoteException catch (e) {
     if (e.code != WorkspaceErrors.notFound) rethrow;
     checkCurrent?.call();
-    return client.createSession(cwd: cwd, agentPreset: agentPreset);
+    return client.createSession(cwd: cwd, agentPreset: agentPreset, root: root);
   }
 }

@@ -15,6 +15,7 @@ import '../runtime/local_paths.dart';
 import 'read_list_cache.dart';
 import 'read_list_identity.dart';
 import 'reply_versions_state.dart';
+import 'root_mode_state.dart';
 import 'settings_state.dart';
 import 'workspaces_state.dart';
 
@@ -708,11 +709,13 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
       final sameHost = identical(ref.read(activeConnectionProvider).value?.client, conn.client);
       if (sameHost) workspaceId = _recentForNewChat(conn, ref.read(workspacesProvider), state.value)?.workspaceId;
     }
+    final rootMode = ref.read(rootModeProvider).value;
     final created = await createSessionInWorkspace(
       conn.client,
       workspaceId,
       cwd: conn.isLocal ? localWorkspaceDir : conn.workingDirectory,
       agentPreset: agentPreset,
+      root: conn.isLocal && (rootMode?.enabled ?? false) ? true : null,
       checkCurrent: checkCurrent,
       onPresetFallback: onPresetFallback,
     );

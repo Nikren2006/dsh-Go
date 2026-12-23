@@ -16,6 +16,7 @@ const ITEM_KEYS = {
   "composer.tools": new Set(["id", "label", "icon", "effect", "panel", "requires"]),
   "session.actions": new Set(["id", "label", "icon", "effect", "requires"]),
   "turn.note": new Set(["id"]),
+  custom: new Set(["id", "label", "icon", "placement", "view", "requires"]),
 };
 const LABEL_LIMIT = {
   "composer.actions": LIMITS.textChars.composerAction,
@@ -185,6 +186,28 @@ export function parseManifest(pkgJson, pkgDir) {
           if (typeof raw.panel === "string" && panelIds.has(raw.panel)) item.panel = raw.panel;
           else issues.push(issue(at("panel"), "invalid-field", "error", "panel must be one of this plugin's panel ids"));
         }
+      } else if (surface === "custom") {
+        if (raw.label !== undefined) {
+          item.label = parseText(raw.label);
+          if (item.label === undefined) issues.push(issue(at("label"), "invalid-field", "error", "label must be a non-empty string or locale map"));
+          else item.title = item.label;
+        }
+        item.placement = [];
+        if (raw.placement === undefined) item.placement.push("session.tab");
+        else if (!Array.isArray(raw.placement)) issues.push(issue(at("placement"), "invalid-field", "error", "placement must be an array"));
+        else raw.placement.forEach((p, j) => {
+          if (PLACEMENTS.includes(p)) { if (!item.placement.includes(p)) item.placement.push(p); }
+          else issues.push(issue(at("placement", j), "invalid-field", "error", `unknown placement ${String(p).slice(0, 40)}`));
+        });
+        if (item.placement.length === 0) item.placement.push("session.tab");
+        if (raw.view !== undefined) {
+          const file = insidePackage(pkgDir, raw.view);
+          let st;
+          try { st = file === undefined ? undefined : statSync(file); } catch {}
+          if (st === undefined || !st.isFile() || !file.endsWith(".json")) issues.push(issue(at("view"), "view-file", "error", "view must be a .json file inside the package"));
+          else if (st.size > LIMITS.viewBytes) issues.push(issue(at("view"), "view-file", "error", `view file exceeds ${LIMITS.viewBytes} bytes`));
+          else item.viewFile = file;
+        }
       } else {
         item.title = parseText(raw.title);
         if (item.title === undefined) { issues.push(issue(at("title"), raw.title === undefined ? "missing-field" : "invalid-field", "error", "title must be a non-empty string or locale map")); return; }
@@ -343,6 +366,18 @@ export function renderPlugin(parsed, caps, live) {
       const ready = live.notes?.has(it.id) === true;
       if (!ready) issues.push(issue(itemPtr("turn.note", it), "no-handler", "warn", `${it.id} has no turnNote("${it.id}") registration`));
       (row.contributes["turn.note"] ??= []).push({ id: it.id, ready });
+    });
+    parsed.items["custom"]?.forEach((it) => {
+      const ready = it.viewFile !== undefined;
+      if (!ready) issues.push(issue(itemPtr("custom", it), "no-handler", "warn", `${it.id} has no view file`));
+      (row.contributes["custom"] ??= []).push({
+        id: it.id,
+        title: text(it.label ?? it.id, LIMITS.textChars.panelTitle, itemPtr("custom", it, "label")),
+        ...(it.icon === undefined ? {} : { icon: it.icon }),
+        placement: placementFor(it.placement, caps),
+        ...(it.requires === undefined ? {} : { requires: it.requires }),
+        ready,
+      });
     });
   }
   // v1.2 (only for plugins that declare capabilities): kept even when this app negotiated none.

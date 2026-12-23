@@ -146,6 +146,8 @@ class BackgroundControl private constructor(context: Context) {
     private val adb: AdbStarter by adbLazy
     private val rootLazy = lazy { RootStarter(app) { transportChanged("root") } }
     private val root: RootStarter by rootLazy
+    private val rootModeServiceLazy = lazy { RootModeService(app) }
+    val rootModeService: RootModeService by rootModeServiceLazy
 
     private val mode: String get() = keep.mode
     @Volatile private var rootSelected = mode == "root"

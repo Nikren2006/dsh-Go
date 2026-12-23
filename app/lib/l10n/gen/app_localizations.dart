@@ -41369,6 +41369,12 @@ abstract class L10n {
   /// **'面板'**
   String get plugslotsSurfacePanel;
 
+  /// No description provided for @plugslotsSurfaceCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义'**
+  String get plugslotsSurfaceCustom;
+
   /// No description provided for @plugslotsNativeUi.
   ///
   /// In zh, this message translates to:

@@ -15,7 +15,7 @@ import { LOCALE, call, errorText, isPlainObject, normalizeScope, toJson, utf8Byt
 
 export const STREAM_PATH = "/dsh-go/v1/stream";
 const BASE = "/dsh-go/v1/";
-const SURFACE_KEYS = { "composer.actions": "composer.actions", "message.actions": "message.actions", "composer.strip": "composer.strip", panel: "panels", "composer.tools": "composer.tools", "session.actions": "session.actions" };
+const SURFACE_KEYS = { "composer.actions": "composer.actions", "message.actions": "message.actions", "composer.strip": "composer.strip", panel: "panels", "composer.tools": "composer.tools", "session.actions": "session.actions", custom: "custom" };
 const CONTEXT_FOR = { "composer.actions": ["draft", "clipboard"], "composer.tools": ["draft", "clipboard"], "message.actions": ["message"] };
 const IMAGE_TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif" };
 const SUB_ID = /^.{1,32}$/su;
@@ -193,8 +193,8 @@ export function createNativeRoutes(core, { beginUsage = () => () => {} } = {}) {
     if (!ID.test(id)) fail(400, "bad-request", "path must be views/<pkg>/<panel id>");
     const scope = scopeFromQuery(url.searchParams);
     const rec = pluginOrFail(pkg, caps);
-    const item = rec.parsed.items.panels.find((p) => p.id === id);
-    if (item === undefined) fail(404, "not-found", `${pkg} declares no panel ${id}`);
+    const item = rec.parsed.items.panels.find((p) => p.id === id) ?? rec.parsed.items["custom"].find((p) => p.id === id);
+    if (item === undefined) fail(404, "not-found", `${pkg} declares no panel or custom ${id}`);
     const reg = core.registration(pkg, "panels", id);
     // Like invoke: a view or first data that finishes after a reload answers no-handler.
     const origin = { uid: rec.uid, stamp: rec.stamp, token: reg?.token };
@@ -273,11 +273,12 @@ export function createNativeRoutes(core, { beginUsage = () => () => {} } = {}) {
     if (typeof body.pkg !== "string" || !PKG.test(body.pkg)) fail(400, "bad-request", "pkg is not a package name");
     if (typeof body.id !== "string" || !ID.test(body.id)) fail(400, "bad-request", "id is not an id");
     const surfaceKey = SURFACE_KEYS[body.surface];
-    if (surfaceKey === undefined) fail(400, "bad-request", "surface must be composer.actions, composer.tools, message.actions, session.actions, composer.strip or panel");
+    if (surfaceKey === undefined) fail(400, "bad-request", "surface must be composer.actions, composer.tools, message.actions, session.actions, composer.strip, panel or custom");
     const isPanel = body.surface === "panel";
-    if (body.action !== undefined && (!isPanel || typeof body.action !== "string" || body.action.length < 1 || body.action.length > 64)) fail(400, "bad-request", "action is a 1-64 character string, panel only");
+    const isCustom = body.surface === "custom";
+    if (body.action !== undefined && (!(isPanel || isCustom) || typeof body.action !== "string" || body.action.length < 1 || body.action.length > 64)) fail(400, "bad-request", "action is a 1-64 character string, panel or custom only");
     if (body.value !== undefined) {
-      if (!isPanel) fail(400, "bad-request", "value is panel only");
+      if (!(isPanel || isCustom)) fail(400, "bad-request", "value is panel or custom only");
       const json = toJson(body.value);
       if (json === undefined || json.bytes > L.invokeValueBytes) fail(413, "too-large", `value exceeds ${L.invokeValueBytes} bytes`);
     }
