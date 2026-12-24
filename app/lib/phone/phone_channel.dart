@@ -1584,7 +1584,7 @@ class PhoneChannel {
 
   Future<Map<String, dynamic>?> rootModeStatus() async {
     try {
-      final result = await _channel.invokeMethod<Map>('rootModeStatus');
+      final result = await _methods.invokeMapMethod<Object?, Object?>('rootModeStatus');
       return result?.cast<String, dynamic>();
     } catch (_) {
       return null;
@@ -1593,7 +1593,7 @@ class PhoneChannel {
 
   Future<bool> setRootForSessions(bool enabled) async {
     try {
-      final result = await _channel.invokeMethod<Map>('setRootForSessions', {'enabled': enabled});
+      final result = await _methods.invokeMapMethod<Object?, Object?>('setRootForSessions', {'enabled': enabled});
       return result?['ok'] == true;
     } catch (_) {
       return false;
@@ -1602,7 +1602,7 @@ class PhoneChannel {
 
   Future<String?> executeAsRoot(String command) async {
     try {
-      return await _channel.invokeMethod<String>('executeAsRoot', {'command': command});
+      return await _methods.invokeMethod<String>('executeAsRoot', {'command': command});
     } catch (_) {
       return null;
     }
