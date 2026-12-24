@@ -98,9 +98,7 @@ jobs:
           } > app/android/key.properties
 
       - name: Build the replacement release APK
-        run: |
-          set -o pipefail
-          tooling/build-apk.sh --keep-daemon --no-companion --no-star --build-name "$BUILD_NAME" 2>&1 | tee /tmp/apk-build.log
+        run: tooling/build-apk.sh --keep-daemon --no-companion --no-star --build-name "$BUILD_NAME"
 
       - name: Keep the replacement APK before the side build overwrites it
         run: |
@@ -109,9 +107,7 @@ jobs:
           cp "$out/app-arm64-release.apk" custom-apks/dsh-go-custom-release.apk
 
       - name: Build the side-by-side APK
-        run: |
-          set -o pipefail
-          tooling/build-apk.sh --side --keep-daemon --no-companion --no-star --build-name "$BUILD_NAME" 2>&1 | tee -a /tmp/apk-build.log
+        run: tooling/build-apk.sh --side --keep-daemon --no-companion --no-star --build-name "$BUILD_NAME"
 
       - name: Collect the APKs
         run: |
@@ -119,19 +115,6 @@ jobs:
           cp "$out/app-arm64-release.apk" custom-apks/dsh-go-custom-side.apk
           (cd custom-apks && sha256sum *.apk > SHA256SUMS)
           ls -la custom-apks
-
-      - name: Publish APK build log on failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          tail -n 300 /tmp/apk-build.log > .ci-debug.log 2>/dev/null || echo "no log" > .ci-debug.log
-          git config user.email ci@users.noreply.github.com
-          git config user.name ci-debug
-          git add .ci-debug.log
-          git commit -m "ci: capture apk build failure log [skip ci]" || true
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}" || true
 
       # Publish the APKs as a pre-release so they download from the Releases
       # page without Actions authentication. The tag carries the run id: one
@@ -143,8 +126,7 @@ jobs:
         run: |
           gh release create "$TAG" custom-apks/dsh-go-custom-release.apk custom-apks/dsh-go-custom-side.apk custom-apks/SHA256SUMS \
             --title "Custom build $BUILD_NAME" \
-            --notes "Custom APKs: Russian UI, audio format choice (wav/mp3/pcm), a dedicated call model, and custom transcription models (a catalog with Russian-capable Whisper and Dolphin models, plus importing your own model files). The side variant installs next to the released app (own package, own data). Built from ${GITHUB_SHA}." \
-            --release
+            --notes "Custom APKs: Russian UI, audio format choice (wav/mp3/pcm), a dedicated call model, and custom transcription models (a catalog with Russian-capable Whisper and Dolphin models, plus importing your own model files). The side variant installs next to the released app (own package, own data). Built from ${GITHUB_SHA}."
           gh release view "$TAG" --json url -q .url | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the signing key
